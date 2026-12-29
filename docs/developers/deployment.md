@@ -3,7 +3,8 @@
 The application has two deployables with different hosting models: the web app
 on Vercel and the indexer on a host that keeps a process alive. The Soroban
 contract is built and deployed from the companion core repository,
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core); see its
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), which has
+already been rebased with `prompt.md` and is live on testnet; see its
 [deployment guide](https://github.com/Streams-Hq/stanza-core/blob/main/docs/developers/deployment.md).
 
 ```mermaid
@@ -14,13 +15,17 @@ flowchart LR
   I -->|polls getEvents| R["Soroban RPC"]
   W -->|simulate reads| R
   W -->|sign + submit writes| R
-  R --> C["stanza-subscriptions<br/>(Stellar testnet, from stanza-core)"]
+  R --> C["Stanza core contract<br/>(Stellar testnet, from stanza-core)"]
 ```
 
 ## 0. Contract (from `stanza-core`)
 
-The contract must exist before the app can do anything. Build it with the
-latest Stellar build guide in `stanza-core`:
+The upgraded core contract is already built and deployed from `stanza-core`
+using the latest Stellar build guide. The canonical contract id lives in
+[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json),
+and both app env examples track it. Repeat these steps only when the contract
+source changes, then update the id in the deployment record and both app env
+files:
 
 ```bash
 rustup target add wasm32v1-none

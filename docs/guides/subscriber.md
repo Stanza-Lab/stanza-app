@@ -27,12 +27,13 @@ A trial delays the first charge by exactly the trial length.
 
 On your subscription page you can:
 
-- **See what is due.** The progress bar and countdown use the same integer math
+- **See what is due.** The progress ring and countdown use the same integer math
   as the contract.
 - **Pause.** No charge is possible while paused. **Resume** restarts the cycle a
   full period from now, so paused time is never billed.
-- **Cancel.** Permanent and immediate. There is nothing to refund — the contract
-  never held your money.
+- **Cancel.** The app asks for confirmation before you sign. Cancelling is
+  permanent and immediate, and there is nothing to refund — the contract never
+  held your money.
 - **Top up the allowance.** Approve three more cycles when the allowance runs
   low. If the allowance is exhausted, the merchant's charge fails until you do.
 

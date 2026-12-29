@@ -7,8 +7,9 @@ been reviewed by their authors and covered by unit tests, but never by an
 external security firm. Do not use Stanza to bill real subscribers or to move
 funds of significant value.
 
-The Soroban contract lives in the companion repository
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core). Its
+The upgraded Soroban contract lives in the companion repository
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), which has
+already been rebased with `prompt.md` and is live on testnet. Its
 contract-specific security policy and reporting process are documented there.
 
 ## How the contract and app split trust

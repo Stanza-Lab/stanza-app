@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, CalendarClock, Coins } from 'lucide-react';
+import { ArrowUpRight, CalendarClock, CircleSlash, Coins, Pause, Zap } from 'lucide-react';
 import {
   Plan,
   Subscription,
@@ -15,78 +15,107 @@ export default function SubscriptionCard({
   subscription,
   plan,
   perspective,
+  index = 0,
+  now = Math.floor(Date.now() / 1000),
 }: {
   subscription: Subscription;
   plan?: Plan;
   perspective: 'subscriber' | 'merchant';
+  index?: number;
+  now?: number;
 }) {
-  const now = Math.floor(Date.now() / 1000);
   const progress = plan
     ? billingProgress(plan, subscription, now)
     : { dueCycles: 0, cycleProgress: 0, secondsUntilNext: 0, cyclesRemaining: null };
 
+  const isXlm = plan?.token === CONFIG.defaultToken;
+  const terminal = subscription.status === 'canceled' || subscription.status === 'completed';
+  const paused = subscription.status === 'paused';
+
   return (
     <Link
       href={`/subscriptions/${subscription.id}`}
-      className="glass-panel glass-panel-hover group block rounded-3xl p-5"
+      style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
+      className="glass-panel glass-panel-hover hover-sheen group reveal block rounded-[26px] p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Subscription #{subscription.id.toString()}
-          </span>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-black text-white">
+          <span className="eyebrow">Subscription #{subscription.id.toString()}</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="font-mono-numeric text-[28px] font-extrabold leading-none text-white">
               {plan ? formatUnits(plan.amount, CONFIG.decimals) : '—'}
             </span>
-            <span className="text-xs text-slate-400">
-              {plan ? `per ${formatCycle(plan)}` : ''}
+            <span className="text-[11px] text-slate-400">
+              {plan ? `/ ${formatCycle(plan)}` : ''}
             </span>
           </div>
         </div>
         <StatusBadge status={subscription.status} />
       </div>
 
-      <div className="mt-4 space-y-2 text-xs text-slate-400">
-        <div className="flex items-center justify-between">
+      <div className="mt-4 space-y-2 text-[11px] text-slate-400">
+        <div className="flex items-center justify-between gap-3">
           <span>Plan</span>
           <span className="font-mono text-slate-200">#{subscription.planId.toString()}</span>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <span>{perspective === 'subscriber' ? 'Merchant' : 'Subscriber'}</span>
-          <span className="font-mono text-slate-200">
+          <span className="truncate font-mono text-slate-200">
             {shortAddress(
               perspective === 'subscriber' ? plan?.merchant ?? '—' : subscription.subscriber,
             )}
           </span>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <span>Charged</span>
           <span className="font-mono text-slate-200">
             {subscription.cyclesCharged} cycles ·{' '}
-            {formatUnits(subscription.totalPaid, CONFIG.decimals)}
+            {formatUnits(subscription.totalPaid, CONFIG.decimals)} {isXlm ? 'XLM' : ''}
           </span>
         </div>
       </div>
 
-      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-stellar-border/70">
+      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400"
+          className="progress-fill h-full rounded-full bg-gradient-to-r from-stellar-cyan to-stellar-emerald"
           style={{ width: `${Math.round(progress.cycleProgress * 100)}%` }}
         />
       </div>
 
-      <div className="mt-3 flex items-center justify-between text-[11px]">
-        <span className="flex items-center gap-1.5 text-slate-400">
-          <CalendarClock className="h-3 w-3" />
-          {progress.dueCycles > 0
-            ? `${progress.dueCycles} cycle${progress.dueCycles > 1 ? 's' : ''} due`
-            : `Next in ${formatCountdown(progress.secondsUntilNext)}`}
+      <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
+        <span
+          className={
+            !terminal && !paused && progress.dueCycles > 0
+              ? 'inline-flex items-center gap-1.5 font-semibold text-amber-200'
+              : 'inline-flex items-center gap-1.5 text-slate-400'
+          }
+        >
+          {terminal ? (
+            <>
+              <CircleSlash className="h-3 w-3" />
+              No next charge
+            </>
+          ) : paused ? (
+            <>
+              <Pause className="h-3 w-3" />
+              Paused
+            </>
+          ) : progress.dueCycles > 0 ? (
+            <>
+              <Zap className="h-3 w-3" />
+              {progress.dueCycles} cycle{progress.dueCycles > 1 ? 's' : ''} due now
+            </>
+          ) : (
+            <>
+              <CalendarClock className="h-3 w-3" />
+              Next in {formatCountdown(progress.secondsUntilNext)}
+            </>
+          )}
         </span>
         <span className="flex items-center gap-1 font-semibold text-stellar-cyan">
           <Coins className="h-3 w-3" />
           Manage
-          <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+          <ArrowUpRight className="arrow-shift h-3 w-3" />
         </span>
       </div>
     </Link>

@@ -6,8 +6,9 @@ you can pick work at a comfortable level.
 
 This repository is the **application layer**: the TypeScript SDK, the event
 indexer, and the Next.js web app. The smart contract lives in the companion
-core repository, [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
-Contract issues are tracked there.
+core repository, [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core),
+which has already been rebased with `prompt.md`; its upgraded contract is live
+on testnet. Contract issues are tracked there.
 
 By participating you agree to be respectful and constructive. Harassment or
 personal attacks are not tolerated in issues, PRs, or discussions.
@@ -96,6 +97,10 @@ Run the checks for the area you touched. All of them run in CI anyway.
   docs in the same change.
 - **Errors surfaced to users should be actionable** ("approve more allowance",
   "retired plan"), not raw host errors.
+- **UI changes follow the design system in `apps/web`.** Use the Tailwind
+  tokens and CSS motion classes in `globals.css`, keep focus states visible,
+  keep layouts working at 360px, and support `prefers-reduced-motion`. Do not
+  add an animation dependency.
 
 ## Docs
 

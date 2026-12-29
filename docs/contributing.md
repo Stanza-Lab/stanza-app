@@ -6,8 +6,9 @@ comfortable level.
 
 This repository is the **application layer** (SDK, indexer, web app, docs). The
 Soroban contract lives in the companion core repository,
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core); contract
-issues belong there.
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), which is
+already rebased with `prompt.md` and live on testnet; contract issues belong
+there.
 
 The full guide lives in the repository:
 
@@ -43,6 +44,9 @@ much work each one is.
 - Contract error codes, event topics, and record shapes are owned by
   `stanza-core`; update the SDK, indexer, and docs together when they change.
 - Behavior changes update the matching page under `docs/` in the same PR.
+- UI changes follow the design tokens and CSS-only motion system in
+  `apps/web/src/app/globals.css`, remain usable at 360px, keep focus states
+  visible, and support `prefers-reduced-motion`.
 
 ## Security
 

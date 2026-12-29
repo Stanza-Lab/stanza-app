@@ -11,7 +11,7 @@ platform before building, and redeploy after changing them.
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` | yes | `Test SDF Network ; September 2015` | Network the wallet signs for |
 | `NEXT_PUBLIC_SOROBAN_RPC_URL` | yes | `https://soroban-testnet.stellar.org` | Soroban RPC endpoint |
-| `NEXT_PUBLIC_STANZA_CONTRACT_ID` | yes | `CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP` | Deployed `stanza-subscriptions` core contract |
+| `NEXT_PUBLIC_STANZA_CONTRACT_ID` | yes | `CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP` | Deployed core contract (matches `stanza-core/deployments/testnet.json`) |
 | `NEXT_PUBLIC_INDEXER_URL` | no | `http://localhost:3001` | Indexer REST base URL |
 | `NEXT_PUBLIC_DEFAULT_TOKEN_ADDRESS` | no | native XLM SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | Token pre-filled in the plan form |
 | `NEXT_PUBLIC_TOKEN_DECIMALS` | no | `7` | Display precision for amounts |
@@ -29,7 +29,7 @@ platform before building, and redeploy after changing them.
 | `PORT` | no | `3001` | REST API port |
 | `SOROBAN_RPC_URL` | yes | `https://soroban-testnet.stellar.org` | Soroban RPC endpoint |
 | `STELLAR_NETWORK_PASSPHRASE` | yes | `Test SDF Network ; September 2015` | Network passphrase |
-| `STANZA_CONTRACT_ID` | yes | *(the deployed id)* | Contract to index |
+| `STANZA_CONTRACT_ID` | yes | `CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP` | Contract to index (matches the testnet deployment record) |
 | `START_LEDGER` | no | `0` | First ledger to scan with no stored cursor |
 | `DB_PATH` | no | `stanza.sqlite` | SQLite file path |
 
@@ -39,9 +39,9 @@ instead of scanning the wrong contract.
 
 ## Contract deployment record
 
-The contract is built and deployed from the core repository,
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core). Its
-deploy script prints:
+The upgraded contract is built and deployed from the core repository,
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), and is
+live on testnet. Its deploy script prints:
 
 ```text
 STANZA_CONTRACT_ID=C...

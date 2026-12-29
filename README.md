@@ -32,7 +32,10 @@ The two repositories connect through one value: the deployed contract id from
 [`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json).
 The core contract targets the latest Stellar build guide: Rust stable,
 `wasm32v1-none`, `soroban-sdk` 30.1.0, and `stellar-cli` 30.1.0+ with
-`stellar contract build`.
+`stellar contract build`. `Streams-Hq/stanza-core` has already been rebased
+with `prompt.md` and its upgraded contract is live on testnet; this app repo is
+wired to that deployment through the contract id in
+[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json).
 
 ## Live on testnet
 
@@ -41,6 +44,7 @@ The core contract targets the latest Stellar build guide: Rust stable,
 | Contract | [`CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP`](https://stellar.expert/explorer/testnet/contract/CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP) |
 | Contract source | [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core/blob/main/contracts/stanza/src/lib.rs) |
 | Deployment record | [`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json) |
+| Core build | Upgraded `stanza-core` contract — `soroban-sdk` 30.1.0, `#[contractevent]` events, 15 Rust tests |
 | Demo plan | plan `#0` — 1 XLM / 30 days, 12-cycle cap |
 | Demo subscription | subscription `#0` — 1 cycle charged (`total_paid = 10,000,000` stroops) |
 | Network | Stellar testnet (`Test SDF Network ; September 2015`) |
@@ -63,8 +67,9 @@ This repository makes that protocol usable:
   including the `/api/subscriptions/due` keeper queue. It is a cache; the chain
   is always authoritative.
 - **`apps/web`** — the Next.js 14 app (Tailwind, Freighter): merchant dashboard,
-  plan creation, plan and subscription pages, subscriber controls, and the
-  permissionless charge queue.
+  plan creation with live preview, plan and subscription pages, subscriber
+  controls, the permissionless charge queue, and a dark fintech UI with
+  CSS-only motion, progress rings, skeleton loaders, and reduced-motion support.
 
 ## Architecture
 
@@ -74,7 +79,7 @@ stanza-app/
 │   └── web/                  # Next.js 14 app (Tailwind, Freighter)
 │       └── src/
 │           ├── app/          # dashboard, create plan, plan + subscription pages
-│           ├── components/   # PlanCard, SubscriptionCard, StatusBadge, wallet
+│           ├── components/   # cards, badges, wallet, ProgressRing, Skeleton, CopyButton
 │           ├── hooks/        # useFreighter
 │           └── lib/          # RPC config, SDK client, indexer API
 ├── packages/
@@ -98,6 +103,21 @@ stanza-app/
 The Soroban contract, its Rust tests, and the deployment record live in
 [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
 
+## Design system and motion
+
+The web app uses a small, dependency-free design system defined in
+`apps/web/tailwind.config.ts` and `apps/web/src/app/globals.css`:
+
+- **Tokens** — deep ink surfaces, warm ivory text, mint and sky accents, amber
+  for due cycles, rose for destructive actions, and pill-shaped controls.
+- **Motion** — purposeful CSS keyframes only: staggered card reveals, page
+  transitions, animated tabs, progress rings, skeleton shimmer, and count-up
+  pulses. No animation library is added.
+- **Accessibility** — visible `focus-visible` rings, a skip link, semantic
+  landmarks, 360px-safe layouts, and a full `prefers-reduced-motion` reset.
+- **Feedback** — skeleton loading states, live cycle countdowns, inline
+  transaction steps, cancel confirmation, and copy-link actions.
+
 ## Quick start
 
 Prerequisites:
@@ -105,10 +125,11 @@ Prerequisites:
 - Node.js 20+ and pnpm 10.30.1 (pinned in `package.json`).
 - A browser wallet on Stellar testnet ([Freighter](https://www.freighter.app)).
 
-The contract is already deployed on testnet. To build or redeploy the contract
-you also need Rust stable and `stellar-cli` 30.1.0+ (see
+The upgraded core contract (`soroban-sdk` 30.1.0, `#[contractevent]` events)
+is already deployed on testnet from `stanza-core`. To build or redeploy it you
+also need Rust stable and `stellar-cli` 30.1.0+ (see
 [`stanza-core`](https://github.com/Streams-Hq/stanza-core) for the latest
-Stellar build guide).
+Stellar build guide and deployment record).
 
 ```bash
 git clone https://github.com/Streams-Hq/stanza-app.git
@@ -138,7 +159,8 @@ or subscribe to the demo plan.
 
 ## Deployment
 
-- **Contract:** lives in `stanza-core`; see its
+- **Contract:** lives in `stanza-core`, already rebased with `prompt.md` and
+  deployed on testnet; see its
   [deployment guide](https://github.com/Streams-Hq/stanza-core/blob/main/docs/developers/deployment.md).
   After a redeploy, update the contract id in `apps/web/.env.local` and
   `indexer/.env`, and in the hosting environment variables.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
+  AlertCircle,
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
@@ -14,6 +15,7 @@ import {
   Pause,
   Play,
   RefreshCw,
+  SearchX,
   ShieldCheck,
   Zap,
 } from 'lucide-react';
@@ -41,6 +43,8 @@ import {
 } from '@/lib/stellar';
 import { useFreighter } from '@/hooks/useFreighter';
 import StatusBadge from '@/components/StatusBadge';
+import ProgressRing from '@/components/ProgressRing';
+import { Skeleton } from '@/components/Skeleton';
 
 export default function SubscriptionDetailPage() {
   const params = useParams();
@@ -59,6 +63,7 @@ export default function SubscriptionDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -143,24 +148,45 @@ export default function SubscriptionDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex h-80 flex-col items-center justify-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-stellar-cyan" />
-        <p className="text-xs text-slate-400">Reading subscription #{subId}…</p>
+      <div className="mx-auto max-w-5xl space-y-6" aria-busy="true" aria-label="Loading subscription">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-8 w-24 rounded-full" />
+        </div>
+        <div className="glass-panel space-y-5 rounded-[32px] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="space-y-3">
+              <Skeleton className="h-3 w-36" />
+              <Skeleton className="h-10 w-56" />
+              <Skeleton className="h-3 w-44" />
+            </div>
+            <Skeleton className="h-32 w-32 rounded-full" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="h-16 rounded-2xl" />
+            ))}
+          </div>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Skeleton className="h-72 rounded-[26px]" />
+          <Skeleton className="h-72 rounded-[26px]" />
+        </div>
       </div>
     );
   }
 
   if (!sub || !plan) {
     return (
-      <div className="glass-panel mx-auto max-w-lg rounded-3xl p-8 text-center">
+      <div className="glass-panel scale-in mx-auto max-w-lg rounded-[28px] p-8 text-center">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-300/20 bg-rose-300/10 text-rose-300">
+          <SearchX className="h-6 w-6" />
+        </div>
         <h1 className="text-lg font-bold text-white">Subscription not found</h1>
         <p className="mt-2 text-xs text-slate-400">
           {error ?? `Subscription #${subId} is not readable on this network.`}
         </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl border border-stellar-border px-4 py-2 text-xs font-semibold text-slate-200"
-        >
+        <Link href="/" className="btn-secondary mt-6 px-4 py-2.5 text-xs">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to dashboard
         </Link>
       </div>
@@ -172,79 +198,138 @@ export default function SubscriptionDetailPage() {
   const client = getStanzaClient();
   const approvedCycles = plan.amount > 0n ? allowance / plan.amount : 0n;
   const lifetime = plan.maxCycles === 0 ? null : plan.amount * BigInt(plan.maxCycles);
+  const isXlm = plan.token === CONFIG.defaultToken;
+  const terminal = sub.status === 'canceled' || sub.status === 'completed';
+  const paused = sub.status === 'paused';
+  const dueNow = !terminal && !paused && progress.dueCycles > 0;
+  const allowancePct = Math.min(100, Math.round((Number(approvedCycles) / APPROVAL_CYCLES) * 100));
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 transition-colors hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" /> Dashboard
         </Link>
         <button
           type="button"
           onClick={() => void load()}
-          className="flex items-center gap-1.5 rounded-xl border border-stellar-border bg-stellar-card px-3 py-1.5 text-xs text-slate-300"
+          disabled={loading}
+          className="btn-secondary px-3.5 py-2 text-[11px]"
         >
-          <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
         </button>
       </div>
 
-      <section className="glass-panel relative overflow-hidden rounded-3xl p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl" />
-        <div className="relative z-10 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Subscription #{sub.id.toString()} · plan #{plan.id.toString()}
-            </span>
-            <h1 className="mt-1 flex items-baseline gap-3 text-3xl font-black text-white">
-              <span className="font-mono">{formatUnits(plan.amount, CONFIG.decimals)}</span>
-              <span className="text-sm font-semibold text-stellar-cyan">
+      <section className="glass-panel reveal relative overflow-hidden rounded-[32px] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/4 h-56 w-56 rounded-full bg-emerald-400/[0.06] blur-3xl" />
+
+        <div className="relative z-10 flex flex-col items-start justify-between gap-7 md:flex-row md:items-center">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="eyebrow">Subscription #{sub.id.toString()}</span>
+              <span className="text-slate-700">·</span>
+              <Link
+                href={`/plans/${plan.id.toString()}`}
+                className="text-[10px] font-bold uppercase tracking-[0.16em] text-stellar-cyan transition-colors hover:text-cyan-100"
+              >
+                Plan #{plan.id.toString()}
+              </Link>
+            </div>
+
+            <h1 className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-white">
+              <span className="font-mono-numeric text-4xl font-extrabold tracking-tightest sm:text-5xl">
+                {formatUnits(plan.amount, CONFIG.decimals)}
+              </span>
+              <span className="text-sm font-semibold text-stellar-cyan sm:text-base">
                 every {formatPeriod(plan.period)}
               </span>
             </h1>
-            <p className="mt-2 text-xs text-slate-400">
-              {shortAddress(sub.subscriber)} → {shortAddress(plan.merchant)}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <StatusBadge status={sub.status} />
-            {isSubscriber && (
-              <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-bold text-cyan-200">
-                you
-              </span>
-            )}
-            {isMerchant && (
-              <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-                merchant
-              </span>
-            )}
-          </div>
-        </div>
 
-        <div className="relative z-10 mt-6 space-y-2">
-          <div className="flex justify-between text-[11px] text-slate-400">
-            <span>
-              {progress.dueCycles > 0
-                ? `${progress.dueCycles} cycle${progress.dueCycles > 1 ? 's' : ''} due now`
-                : `Next charge in ${formatCountdown(progress.secondsUntilNext)}`}
-            </span>
-            <span>{sub.cyclesCharged} cycles settled</span>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span className="font-mono text-slate-200">{shortAddress(sub.subscriber)}</span>
+              <span className="text-slate-600">→</span>
+              <span className="font-mono text-slate-200">{shortAddress(plan.merchant)}</span>
+              {isSubscriber && (
+                <span className="rounded-full border border-cyan-300/30 bg-cyan-300/10 px-2 py-0.5 text-[10px] font-bold text-cyan-200">
+                  you
+                </span>
+              )}
+              {isMerchant && (
+                <span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
+                  merchant
+                </span>
+              )}
+            </p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <StatusBadge status={sub.status} />
+              <span
+                className={
+                  dueNow
+                    ? 'inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-amber-300/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200'
+                    : 'inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold text-slate-300'
+                }
+              >
+                {terminal
+                  ? 'No further charges'
+                  : paused
+                    ? 'Paused by subscriber'
+                    : dueNow
+                      ? `${progress.dueCycles} cycle${progress.dueCycles > 1 ? 's' : ''} due`
+                      : `Next in ${formatCountdown(progress.secondsUntilNext)}`}
+              </span>
+            </div>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-stellar-border/70">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all"
-              style={{ width: `${Math.round(progress.cycleProgress * 100)}%` }}
+
+          <div className="mx-auto shrink-0 md:mx-0">
+            <ProgressRing
+              value={progress.cycleProgress}
+              size={136}
+              stroke={10}
+              tone={terminal ? 'muted' : dueNow ? 'amber' : paused ? 'muted' : 'mint'}
+              caption={terminal ? 'closed' : paused ? 'paused' : dueNow ? 'due now' : 'next charge'}
+              label={
+                terminal ? (
+                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-300">
+                    {sub.status}
+                  </span>
+                ) : paused ? (
+                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-amber-200">
+                    Paused
+                  </span>
+                ) : dueNow ? (
+                  <span className="font-mono-numeric text-2xl font-extrabold leading-none text-amber-200">
+                    {progress.dueCycles}
+                  </span>
+                ) : (
+                  <span className="font-mono-numeric text-[15px] font-extrabold leading-tight text-white">
+                    {formatCountdown(progress.secondsUntilNext)}
+                  </span>
+                )
+              }
             />
           </div>
         </div>
 
-        <div className="relative z-10 mt-6 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-          <Stat label="Paid to date" value={formatUnits(sub.totalPaid, CONFIG.decimals)} />
+        <div className="relative z-10 mt-7 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+          <Stat
+            label="Paid to date"
+            value={`${formatUnits(sub.totalPaid, CONFIG.decimals)}${isXlm ? ' XLM' : ''}`}
+          />
           <Stat
             label="Next charge"
-            value={new Date(Number(sub.nextChargeAt) * 1000).toLocaleDateString()}
+            value={
+              terminal
+                ? 'None'
+                : paused
+                  ? 'Paused'
+                  : new Date(Number(sub.nextChargeAt) * 1000).toLocaleDateString()
+            }
           />
           <Stat
             label="Remaining"
@@ -256,38 +341,50 @@ export default function SubscriptionDetailPage() {
           />
           <Stat
             label="Lifetime cap"
-            value={lifetime === null ? 'None' : formatUnits(lifetime, CONFIG.decimals)}
+            value={
+              lifetime === null
+                ? 'None'
+                : `${formatUnits(lifetime, CONFIG.decimals)}${isXlm ? ' XLM' : ''}`
+            }
           />
         </div>
       </section>
 
       {error && (
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-300">
-          {error}
+        <div className="alert alert-error fade-in" role="alert">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
       {notice && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs text-emerald-300">
-          <CheckCircle2 className="h-4 w-4" /> {notice}
+        <div className="alert alert-success fade-in" role="status">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> <span>{notice}</span>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="glass-panel space-y-4 rounded-3xl p-6">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <section className="glass-panel reveal space-y-4 rounded-[26px] p-5 sm:p-6">
           <h2 className="flex items-center gap-2 text-sm font-bold text-white">
             <CalendarClock className="h-4 w-4 text-stellar-cyan" /> Billing
           </h2>
-          <div className="space-y-2 rounded-2xl border border-stellar-border bg-stellar-dark/50 p-4 text-[11px]">
+          <div className="surface-inset space-y-2.5 rounded-2xl p-4 text-[11px]">
             <Row label="Started" value={new Date(Number(sub.startedAt) * 1000).toLocaleString()} />
             <Row
               label="Next billable"
               value={new Date(Number(sub.nextChargeAt) * 1000).toLocaleString()}
             />
             <Row label="Cycles charged" value={String(sub.cyclesCharged)} />
-            <Row label="Allowance left" value={`${formatUnits(allowance, CONFIG.decimals)} (${approvedCycles.toString()} cycles)`} />
+            <Row
+              label="Allowance left"
+              value={`${formatUnits(allowance, CONFIG.decimals)} (${approvedCycles.toString()} cycles)`}
+            />
             <Row
               label="First cycle"
-              value={Number(plan.trialPeriod) ? `after ${formatPeriod(plan.trialPeriod)} trial` : 'on subscribe'}
+              value={
+                Number(plan.trialPeriod)
+                  ? `after ${formatPeriod(plan.trialPeriod)} trial`
+                  : 'on subscribe'
+              }
             />
           </div>
 
@@ -302,11 +399,7 @@ export default function SubscriptionDetailPage() {
                 )
               }
               disabled={progress.dueCycles === 0 || busy !== null}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[11px] font-bold ${
-                progress.dueCycles > 0
-                  ? 'bg-emerald-400/15 text-emerald-300 hover:bg-emerald-400/25'
-                  : 'cursor-not-allowed border border-stellar-border text-slate-500'
-              }`}
+              className="btn-primary min-w-[9rem] flex-1 py-2.5 text-[11px]"
             >
               {busy === 'charge' ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -331,7 +424,7 @@ export default function SubscriptionDetailPage() {
                     )
                   }
                   disabled={busy !== null || (sub.status !== 'active' && sub.status !== 'paused')}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-stellar-border bg-stellar-hover px-3 py-2.5 text-[11px] font-bold text-slate-200 disabled:opacity-40"
+                  className="btn-secondary flex-1 py-2.5 text-[11px]"
                 >
                   {busy === 'pause' || busy === 'resume' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -344,15 +437,9 @@ export default function SubscriptionDetailPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    void runAction(
-                      'cancel',
-                      () => client.cancelTx({ subscriptionId: sub.id, subscriber: sub.subscriber }),
-                      'Subscription canceled',
-                    )
-                  }
-                  disabled={busy !== null || sub.status === 'canceled'}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-[11px] font-bold text-rose-300 disabled:opacity-40"
+                  onClick={() => setConfirmCancel(true)}
+                  disabled={busy !== null || terminal}
+                  className="btn-danger flex-1 py-2.5 text-[11px]"
                 >
                   {busy === 'cancel' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -364,21 +451,92 @@ export default function SubscriptionDetailPage() {
               </>
             )}
           </div>
+
+          {confirmCancel && isSubscriber && !terminal && (
+            <div className="alert alert-error fade-in flex-col items-stretch gap-3" role="alert">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Cancel this subscription? Future charges stop immediately. This cannot be
+                  undone.
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmCancel(false);
+                    void runAction(
+                      'cancel',
+                      () => client.cancelTx({ subscriptionId: sub.id, subscriber: sub.subscriber }),
+                      'Subscription canceled',
+                    );
+                  }}
+                  disabled={busy !== null}
+                  className="btn-danger flex-1 py-2 text-[11px]"
+                >
+                  {busy === 'cancel' ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <CircleSlash className="h-3.5 w-3.5" />
+                  )}
+                  Yes, cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmCancel(false)}
+                  disabled={busy !== null}
+                  className="btn-secondary flex-1 py-2 text-[11px]"
+                >
+                  Keep subscription
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!isConnected && (
+            <p className="text-[11px] text-slate-500">
+              Connect Freighter to manage this subscription.
+            </p>
+          )}
         </section>
 
-        <section className="glass-panel space-y-4 rounded-3xl p-6">
+        <section className="glass-panel reveal space-y-4 rounded-[26px] p-5 sm:p-6" style={{ animationDelay: '80ms' }}>
           <h2 className="flex items-center gap-2 text-sm font-bold text-white">
             <ShieldCheck className="h-4 w-4 text-stellar-cyan" /> Allowance
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs leading-relaxed text-slate-400">
             The contract can only pull one cycle per charge, up to the allowance you
             approved. Funds stay in your wallet until a charge happens.
           </p>
-          <div className="rounded-2xl border border-stellar-border bg-stellar-dark/50 p-4 text-[11px]">
-            <Row label="Approved" value={formatUnits(allowance, CONFIG.decimals)} />
-            <Row label="Cycles covered" value={approvedCycles.toString()} />
-            <Row label="Price per cycle" value={formatUnits(plan.amount, CONFIG.decimals)} />
+
+          <div className="surface-inset space-y-3 rounded-2xl p-4 text-[11px]">
+            <div>
+              <div className="flex justify-between gap-3">
+                <span className="text-slate-400">Approved</span>
+                <span className="font-mono text-slate-200">
+                  {formatUnits(allowance, CONFIG.decimals)} {isXlm ? 'XLM' : ''}
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                <div
+                  className="progress-fill h-full rounded-full bg-gradient-to-r from-stellar-cyan to-stellar-emerald"
+                  style={{ width: `${allowancePct}%` }}
+                />
+              </div>
+              <span className="mt-1.5 block text-[10px] text-slate-500">
+                {approvedCycles.toString()} cycle{approvedCycles === 1n ? '' : 's'} covered
+                of {APPROVAL_CYCLES}-cycle top-up
+              </span>
+            </div>
+            <div className="flex justify-between gap-3 border-t border-white/[0.06] pt-2.5">
+              <span className="text-slate-400">Price per cycle</span>
+              <span className="font-mono text-slate-200">
+                {formatUnits(plan.amount, CONFIG.decimals)} {isXlm ? 'XLM' : ''}
+              </span>
+            </div>
           </div>
+
           {isSubscriber ? (
             <button
               type="button"
@@ -399,7 +557,7 @@ export default function SubscriptionDetailPage() {
                 )
               }
               disabled={busy !== null || sub.status !== 'active'}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 py-3 text-xs font-bold text-stellar-dark disabled:opacity-40"
+              className="btn-primary w-full py-3 text-xs"
             >
               {busy === 'approve' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -416,51 +574,88 @@ export default function SubscriptionDetailPage() {
         </section>
       </div>
 
-      <section className="glass-panel space-y-4 rounded-3xl p-6">
+      <section className="glass-panel reveal space-y-4 rounded-[26px] p-5 sm:p-6" style={{ animationDelay: '140ms' }}>
         <h2 className="flex items-center gap-2 text-sm font-bold text-white">
           <History className="h-4 w-4 text-stellar-cyan" /> Settlement history
         </h2>
+
         {charges.length === 0 && events.length === 0 ? (
-          <p className="text-xs text-slate-500">
-            No charges yet. Each settlement emits a `charged` event with the amount,
-            cycle number, and next due timestamp.
-          </p>
+          <div className="surface-inset flex flex-col items-center rounded-2xl border-dashed px-6 py-9 text-center">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.03] text-slate-400">
+              <History className="h-5 w-5" />
+            </div>
+            <p className="text-xs font-semibold text-slate-200">No charges yet</p>
+            <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-slate-500">
+              Each settlement emits a <span className="font-mono text-slate-400">charged</span>{' '}
+              event with the amount, cycle number, and next due timestamp.
+            </p>
+          </div>
         ) : (
-          <ul className="space-y-2 text-[11px]">
-            {charges.map((charge) => (
+          <ol className="relative space-y-2.5">
+            {charges.map((charge, index) => (
               <li
                 key={`charge-${charge.id}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stellar-border bg-stellar-dark/50 p-3"
+                className="reveal relative pl-6"
+                style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
               >
-                <span className="font-semibold text-emerald-300">
-                  Cycle {charge.cycles_charged} · {formatUnits(BigInt(charge.amount), CONFIG.decimals)}
+                <span className="absolute left-0 top-4 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-emerald-300/40 bg-stellar-dark">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
                 </span>
-                <span className="text-slate-500">
-                  ledger {charge.ledger}
-                  {charge.tx_hash && (
-                    <a
-                      href={explorerTx(charge.tx_hash)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="ml-2 inline-flex items-center gap-1 text-stellar-cyan hover:underline"
-                    >
-                      tx <ExternalLink className="h-2.5 w-2.5" />
-                    </a>
-                  )}
-                </span>
+                {index < charges.length - 1 && (
+                  <span className="absolute left-[6px] top-6 h-[calc(100%-0.5rem)] w-px bg-white/[0.07]" />
+                )}
+                <div className="surface-inset flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3.5 transition-colors duration-200 hover:border-white/[0.18]">
+                  <div>
+                    <span className="flex flex-wrap items-center gap-2 text-xs font-bold text-emerald-200">
+                      Cycle {charge.cycles_charged}
+                      <span className="font-mono font-semibold text-slate-100">
+                        {formatUnits(BigInt(charge.amount), CONFIG.decimals)}
+                        {isXlm ? ' XLM' : ''}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-slate-500">
+                      {charge.ledger_closed_at
+                        ? new Date(charge.ledger_closed_at).toLocaleString()
+                        : `ledger ${charge.ledger}`}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 text-[10px] text-slate-500">
+                    <span className="font-mono">ledger {charge.ledger}</span>
+                    {charge.tx_hash && (
+                      <a
+                        href={explorerTx(charge.tx_hash)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-stellar-cyan transition-colors hover:text-cyan-100"
+                      >
+                        tx <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
               </li>
             ))}
+
             {charges.length === 0 &&
-              events.map((event) => (
+              events.map((event, index) => (
                 <li
                   key={`event-${event.id}`}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stellar-border bg-stellar-dark/50 p-3"
+                  className="reveal relative pl-6"
+                  style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
                 >
-                  <span className="font-semibold text-slate-200">{event.event_type}</span>
-                  <span className="text-slate-500">ledger {event.ledger}</span>
+                  <span className="absolute left-0 top-4 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-slate-500/40 bg-stellar-dark">
+                    <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+                  </span>
+                  <div className="surface-inset flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3.5">
+                    <span className="text-xs font-semibold text-slate-200">{event.event_type}</span>
+                    <span className="text-[10px] text-slate-500">
+                      ledger {event.ledger}
+                      {event.ledger_closed_at ? ` · ${new Date(event.ledger_closed_at).toLocaleString()}` : ''}
+                    </span>
+                  </div>
                 </li>
               ))}
-          </ul>
+          </ol>
         )}
       </section>
 
@@ -474,11 +669,9 @@ export default function SubscriptionDetailPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-stellar-border bg-stellar-dark/50 p-3">
-      <span className="block text-[10px] uppercase tracking-wide text-slate-500">
-        {label}
-      </span>
-      <span className="mt-0.5 block truncate font-mono text-sm font-semibold text-slate-200">
+    <div className="surface-inset rounded-2xl p-3.5">
+      <span className="eyebrow text-[9px]">{label}</span>
+      <span className="mt-1 block truncate font-mono text-xs font-semibold text-slate-200">
         {value}
       </span>
     </div>
@@ -488,8 +681,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-3">
-      <span className="text-slate-400">{label}</span>
-      <span className="truncate font-mono text-slate-200">{value}</span>
+      <span className="shrink-0 text-slate-400">{label}</span>
+      <span className="truncate text-right font-mono text-slate-200">{value}</span>
     </div>
   );
 }

@@ -2,8 +2,9 @@
 
 This page gets the SDK, indexer, and web app running against Stellar testnet.
 The Soroban contract lives in the companion core repository,
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core); the
-testnet deployment is already live, so you do not need Rust to run the app.
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), which has
+already been rebased with `prompt.md`; its upgraded testnet deployment is live,
+so you do not need Rust to run the app.
 
 ## Prerequisites
 
@@ -40,7 +41,7 @@ cp apps/web/.env.example apps/web/.env.local
 cp indexer/.env.example indexer/.env
 ```
 
-Both files already point at the current testnet deployment recorded in
+Both files already point at the upgraded testnet deployment recorded in
 [`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json).
 After redeploying the contract, replace the id in both files.
 

@@ -21,18 +21,19 @@ This guide is for the person getting paid. You need a Stellar account and
    (open-ended, 12, or 24).
 7. Click **Publish plan** and sign in Freighter.
 
-The plan is now a storage entry in the contract. You can share
-`/plans/{id}` with subscribers. Plan parameters are immutable; to change a price,
-retire the plan and publish a new one.
+The plan is now a storage entry in the contract. Use **Copy link** on the plan
+page to share `/plans/{id}` with subscribers. Plan parameters are immutable; to
+change a price, retire the plan and publish a new one.
 
 ## Get paid
 
 There is no cron job in Stanza. Once `next_charge_at` passes, the cycle is
 chargeable by **anyone** — you, the subscriber, or an automated keeper.
 
-- Open your plan page. Every subscriber row shows whether a cycle is due.
-- Click **Charge** to settle one cycle. The contract pulls exactly one cycle's
-  price from the subscriber's approved allowance into your wallet.
+- Open your plan page. Every subscriber row shows a progress bar and whether a
+  cycle is due.
+- Click **Charge N due** to settle one cycle. The contract pulls exactly one
+  cycle's price from the subscriber's approved allowance into your wallet.
 - If a subscriber has a backlog, the button shows how many cycles are due;
   each click settles one.
 - A charge fails if the subscriber's allowance is exhausted or revoked. The

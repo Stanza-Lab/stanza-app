@@ -91,12 +91,14 @@ repositories in the `Streams-Hq` organization:
   - **`indexer`** — a service that follows contract events over Soroban RPC,
     persists a read model in SQLite, and exposes a REST API including a keeper
     queue of everything due now.
-  - **`apps/web`** — the Next.js app: merchant plans, plan discovery,
-    subscribe-with-allowance, subscriber controls, and a permissionless charge
-    button.
+  - **`apps/web`** — the redesigned Next.js app: merchant plans with live
+    preview, plan discovery, subscribe-with-allowance, subscriber controls, a
+    permissionless charge button, progress rings, skeleton loaders, and
+    CSS-only motion with reduced-motion support.
 
 The two connect through the deployed contract id from
-`stanza-core/deployments/testnet.json`.
+`stanza-core/deployments/testnet.json`. `stanza-core` has been rebased with
+`prompt.md` and its upgraded contract is live on testnet.
 
 !!! note "The chain is authoritative"
     The indexer is a cache. Every page falls back to direct Soroban RPC
