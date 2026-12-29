@@ -2,6 +2,15 @@
   "name": "@stanza/sdk",
   "version": "0.1.0",
   "description": "TypeScript SDK for Stanza, non-custodial recurring subscriptions on Stellar Soroban",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Streams-Hq/stanza-app.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://streams-hq.github.io/stanza-app/developers/sdk/",
+  "bugs": {
+    "url": "https://github.com/Streams-Hq/stanza-app/issues"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",

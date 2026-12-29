@@ -1,8 +1,17 @@
 {
-  "name": "web",
+  "name": "@stanza/web",
   "version": "0.1.0",
   "private": true,
   "description": "Stanza web app: merchant plans and subscriber billing on Stellar Soroban",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Streams-Hq/stanza-app.git",
+    "directory": "apps/web"
+  },
+  "homepage": "https://streams-hq.github.io/stanza-app/",
+  "bugs": {
+    "url": "https://github.com/Streams-Hq/stanza-app/issues"
+  },
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",

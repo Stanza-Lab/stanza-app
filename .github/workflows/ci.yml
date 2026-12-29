@@ -10,41 +10,6 @@ env:
   CI: true
 
 jobs:
-  contract:
-    name: Soroban contract (fmt, test, wasm)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32v1-none
-          components: rustfmt
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: contracts/stanza
-
-      - name: Format check
-        run: cargo fmt --manifest-path contracts/stanza/Cargo.toml --check
-
-      - name: Contract unit tests
-        run: cargo test --manifest-path contracts/stanza/Cargo.toml
-
-      # soroban-sdk 29 refuses a plain `cargo build` for wasm: the spec must be
-      # shaken by stellar-cli, so the deployable artifact can only come from it.
-      - name: Install Stellar CLI
-        run: |
-          curl -sSL \
-            https://github.com/stellar/stellar-cli/releases/download/v25.2.0/stellar-cli-25.2.0-x86_64-unknown-linux-gnu.tar.gz \
-            | sudo tar -xz -C /usr/local/bin stellar
-          stellar --version
-
-      - name: Build wasm
-        run: stellar contract build --manifest-path contracts/stanza/Cargo.toml
-
   app:
     name: SDK, indexer and web app
     runs-on: ubuntu-latest
@@ -75,7 +40,7 @@ jobs:
         run: pnpm --filter @stanza/indexer build
 
       - name: Build web app
-        run: pnpm --filter web build
+        run: pnpm --filter @stanza/web build
         env:
           NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE: 'Test SDF Network ; September 2015'
           NEXT_PUBLIC_SOROBAN_RPC_URL: 'https://soroban-testnet.stellar.org'

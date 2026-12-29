@@ -14,11 +14,6 @@ build/
 .turbo/
 *.tsbuildinfo
 
-# Rust / Soroban build artifacts
-contracts/**/target/
-*.wasm
-Cargo.lock.bak
-
 # Documentation build output
 site/
 .venv/
@@ -30,6 +25,7 @@ __pycache__/
 .env
 .env*.local
 !.env.example
+.env.contract
 
 # Logs & DB
 *.log
@@ -43,9 +39,6 @@ pnpm-debug.log*
 *.sqlite3-journal
 *.db
 *.db-journal
-
-# Local deployment records (keep deployments/*.json committed, but not secrets)
-.env.contract
 
 # OS & Editor
 .DS_Store

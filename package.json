@@ -1,24 +1,27 @@
 {
-  "name": "stanza",
+  "name": "stanza-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Stanza — non-custodial recurring subscriptions on Stellar Soroban",
+  "description": "Stanza app — TypeScript SDK, event indexer, and web app for non-custodial recurring subscriptions on Stellar Soroban",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Streams-Hq/stanza-app.git"
+  },
+  "homepage": "https://streams-hq.github.io/stanza-app/",
+  "bugs": {
+    "url": "https://github.com/Streams-Hq/stanza-app/issues"
+  },
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint",
     "clean": "turbo run clean && rm -rf node_modules",
-    "contract:build": "stellar contract build --manifest-path contracts/stanza/Cargo.toml",
-    "contract:test": "cd contracts/stanza && cargo test",
-    "contract:fmt": "cd contracts/stanza && cargo fmt --check",
-    "deploy:testnet": "node scripts/deploy-testnet.mjs",
     "docs:serve": "mkdocs serve",
     "docs:build": "mkdocs build --strict"
   },
   "devDependencies": {
-    "@stellar/stellar-sdk": "^17.4.0",
     "turbo": "^2.4.4",
     "typescript": "^5.7.3"
   },

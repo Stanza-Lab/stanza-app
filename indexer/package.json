@@ -4,6 +4,15 @@
   "description": "Stanza Soroban event indexer and REST API",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Streams-Hq/stanza-app.git",
+    "directory": "indexer"
+  },
+  "homepage": "https://streams-hq.github.io/stanza-app/developers/api/",
+  "bugs": {
+    "url": "https://github.com/Streams-Hq/stanza-app/issues"
+  },
   "main": "dist/server.js",
   "scripts": {
     "build": "tsc",

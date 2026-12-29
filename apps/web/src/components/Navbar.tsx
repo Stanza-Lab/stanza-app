@@ -7,8 +7,13 @@ import WalletButton from './WalletButton';
 const links = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/plans/new', label: 'New plan', icon: PlusCircle },
-  { href: 'https://streams-hq.github.io/stanza/', label: 'Docs', icon: BookOpen },
-  { href: 'https://github.com/Streams-Hq/stanza', label: 'GitHub', icon: Github },
+  { href: 'https://streams-hq.github.io/stanza-app/', label: 'Docs', icon: BookOpen },
+  {
+    href: 'https://github.com/Streams-Hq/stanza-core',
+    label: 'Core protocol',
+    icon: Github,
+  },
+  { href: 'https://github.com/Streams-Hq/stanza-app', label: 'App source', icon: Github },
 ];
 
 export default function Navbar() {
