@@ -303,5 +303,137 @@ when the contract id is empty.
 EOF
 )"
 
+issue "sdk: add unit tests for XDR encoders, parsers, and error codes" \
+"sdk,testing,good first issue,complexity: low" \
+"$(cat <<'EOF'
+**Context.** The SDK tests cover billing math and event decoding, but the XDR
+encoders, `parsePlanScVal` / `parseSubscriptionScVal`, and `CONTRACT_ERRORS`
+have no direct tests, so an ABI drift from `stanza-core` would slip through.
+
+**Task.** Add tests for `addressToScVal`, `u64ToScVal`, `u32ToScVal`,
+`i128ToScVal`, `boolToScVal`, both record parsers (snake_case and camelCase
+maps), `toSubStatus`, and the full error-code table (codes 1–10).
+
+**Acceptance**
+- Every exported helper and parser has a happy-path and a failure test.
+- `CONTRACT_ERRORS` covers all 10 core error codes with readable messages.
+- `pnpm --filter @stanza/sdk test` passes with no network access.
+EOF
+)"
+
+issue "sdk: add paginated event fetching with a durable cursor" \
+"sdk,Stellar Wave,complexity: mid" \
+"$(cat <<'EOF'
+**Context.** `StanzaClient.getEvents(startLedger, limit)` makes one RPC call.
+A keeper or dashboard that needs full history must page manually and keep its
+own cursor; a gap or duplicate is easy to miss.
+
+**Task.** Add an async iterator or `getEventsPage({ cursor, limit })` helper
+that follows Soroban RPC pagination, returns the next cursor, skips undecodable
+events safely, and stops at the latest ledger. Add a small backoff for
+`startLedger` range errors from RPC.
+
+**Acceptance**
+- Works across multiple pages with a stubbed RPC server (no network).
+- Never returns duplicate (ledger, txHash, topic) events across pages.
+- Documented in `docs/developers/sdk.md` with a keeper loop example.
+EOF
+)"
+
+issue "indexer: add REST API integration tests with in-memory SQLite" \
+"indexer,testing,Stellar Wave,complexity: mid" \
+"$(cat <<'EOF'
+**Context.** `db.ts` and `server.ts` have no automated tests. Regressions in
+pagination, due-queue filtering, or 404/400 handling ship unseen.
+
+**Task.** Add a test suite using `node:test` (or the existing test setup) with a
+temporary SQLite file, seed plans/subscriptions/charges/events, and assert every
+route in `docs/developers/api.md`: `/health`, `/api/stats`, plans, subscriptions,
+`/api/subscriptions/due`, charges, and events. Cover invalid ids (400) and
+missing records (404).
+
+**Acceptance**
+- Tests run without a live network or RPC.
+- Due-queue tests cover active/paused/canceled/completed and capped plans.
+- `pnpm --filter @stanza/indexer test` is wired and runs in CI.
+EOF
+)"
+
+issue "indexer: fail fast on bad config and retry RPC errors with backoff" \
+"indexer,complexity: mid" \
+"$(cat <<'EOF'
+**Context.** A missing `STANZA_CONTRACT_ID` currently makes the poller spin
+forever, and a transient RPC failure retries immediately every 3 seconds with
+no log context.
+
+**Task.** Validate config on startup (contract id format, RPC URL, numeric port)
+and exit with a clear message when invalid. Add exponential backoff with jitter
+for RPC errors, reset it after a successful poll, and log structured JSON lines
+with `level`, `event`, and context fields.
+
+**Acceptance**
+- Bad env fails fast with a readable error and exit code 1.
+- Backoff is capped and resets after success; tested with a stubbed server.
+- Logs include poll errors, ledger progress, and processed event counts.
+EOF
+)"
+
+issue "web: build a searchable, filterable Explore page" \
+"web,Stellar Wave,complexity: mid" \
+"$(cat <<'EOF'
+**Context.** The dashboard only lists the most recent plans and has no search,
+filter, or sort, so finding a plan by asset, price, or merchant is hard.
+
+**Task.** Add an `Explore` page that loads plans from the indexer with direct
+RPC fallback, supports text search (merchant or token address), asset filter
+(XLM vs custom), active-only toggle, sorting (newest, price, period), and
+pagination.
+
+**Acceptance**
+- Filters and sort work without the indexer using the latest plans.
+- Empty and error states are clear; loading states do not shift layout.
+- Mobile layout at 360px has no horizontal scroll.
+EOF
+)"
+
+issue "web: guard wrong network, account switches, and missing Freighter" \
+"web,good first issue,Stellar Wave,complexity: low" \
+"$(cat <<'EOF'
+**Context.** Users on the wrong Freighter network or with Freighter missing see
+generic transaction failures, and switching accounts mid-flow can submit a
+transaction from an unexpected address.
+
+**Task.** Detect Freighter availability and network on connect, show a clear
+setup panel with the expected network passphrase, and listen for account or
+network changes. Pause actions and show a reconnect prompt when the active
+network or account changes.
+
+**Acceptance**
+- Missing Freighter shows install steps instead of a broken connect button.
+- Wrong network shows a switch-to-testnet message before any transaction.
+- Account switch updates the displayed address and cancels stale prepared txs.
+EOF
+)"
+
+issue "docs: add an SDK integration cookbook for merchants and keepers" \
+"docs,good first issue,Stellar Wave,complexity: low" \
+"$(cat <<'EOF'
+**Context.** The SDK reference lists methods, but there is no end-to-end code
+sample showing how an external app builds, signs, and submits a plan, approval,
+subscription, or charge transaction.
+
+**Task.** Add `docs/developers/cookbook.md` with runnable TypeScript examples
+for (1) publishing a plan, (2) subscriber approve + subscribe, (3) a keeper loop
+that charges due subscriptions, and (4) checking allowance and topping it up.
+Include a short `scripts/example-keeper.mjs` that reads env vars and prints due
+subscriptions from the indexer.
+
+**Acceptance**
+- Samples use only `@stanza/sdk` and `@stellar/stellar-sdk` public APIs.
+- `mkdocs build --strict` passes and the page is in `mkdocs.yml` nav.
+- Every code block has complete imports and lists required env vars.
+EOF
+)"
+
 echo
 echo "Done. Backlog created for ${REPO}."
