@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Applies the Stanza repository settings: labels, branch protection, merge
+# Applies the Stanza App repository settings: labels, branch protection, merge
 # policy, discussions. Requires an admin token.
 #
-#   REPO=Streams-Hq/stanza ./scripts/setup-repo-settings.sh
+#   REPO=Streams-Hq/stanza-app ./scripts/setup-repo-settings.sh
 set -euo pipefail
 
-REPO="${REPO:-Streams-Hq/stanza}"
+REPO="${REPO:-Streams-Hq/stanza-app}"
 
 command -v gh >/dev/null 2>&1 || {
   echo "GitHub CLI (gh) is required: https://cli.github.com" >&2
@@ -22,7 +22,6 @@ label "good first issue" "7057ff" "Small, well-bounded change"
 label "complexity: low" "0E8A16" "A few hours"
 label "complexity: mid" "FBCA04" "A day or two"
 label "complexity: high" "B60205" "Several days, design involved"
-label "contract" "5319E7" "Soroban contract (Rust)"
 label "sdk" "1D76DB" "TypeScript SDK"
 label "indexer" "006B75" "Event indexer and REST API"
 label "web" "C5DEF5" "Next.js application"
@@ -44,7 +43,6 @@ gh api -X PUT "repos/${REPO}/branches/main/protection" --input - >/dev/null <<'J
   "required_status_checks": {
     "strict": true,
     "contexts": [
-      "Soroban contract (fmt, test, wasm)",
       "SDK, indexer and web app",
       "Documentation build"
     ]
@@ -70,5 +68,6 @@ gh api -X POST "repos/${REPO}/pages" -f build_type=workflow >/dev/null 2>&1 || \
 echo
 echo "Applied to ${REPO}. Remaining manual steps:"
 echo "  • Confirm the Pages workflow has deployed: https://${REPO%%/*}.github.io/${REPO##*/}/"
-echo "  • Add the production indexer URL as a repository variable if you deploy one"
+echo "  • Add the production indexer URL as NEXT_PUBLIC_INDEXER_URL in Vercel"
 echo "  • Enable secret scanning and Dependabot alerts in Settings → Code security"
+echo "  • Run the same setup on Streams-Hq/stanza-core if you configure its branch protection"
