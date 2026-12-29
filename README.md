@@ -1,102 +1,75 @@
 <div align="center">
 
-# Stanza
+# Stanza App
 
-**Recurring subscriptions on Stellar. Non-custodial by construction.**
+**The application layer for Stanza — non-custodial recurring subscriptions on Stellar.**
 
-A merchant publishes a plan once. A subscriber approves a capped SEP-41
-allowance. Every cycle, anyone can settle the charge — and the contract pulls
-exactly one cycle's price, straight from the subscriber's wallet to the
-merchant's.
+The web app, TypeScript SDK, and event indexer for the Stanza Soroban
+subscription protocol. The smart contract lives in the companion core
+repository, **[Streams-Hq/stanza-core](https://github.com/Streams-Hq/stanza-core)**.
 
-[![CI](https://github.com/Streams-Hq/stanza/actions/workflows/ci.yml/badge.svg)](https://github.com/Streams-Hq/stanza/actions/workflows/ci.yml)
-[![Docs](https://github.com/Streams-Hq/stanza/actions/workflows/docs.yml/badge.svg)](https://streams-hq.github.io/stanza/)
+[![CI](https://github.com/Streams-Hq/stanza-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Streams-Hq/stanza-app/actions/workflows/ci.yml)
+[![Docs](https://github.com/Streams-Hq/stanza-app/actions/workflows/docs.yml/badge.svg)](https://streams-hq.github.io/stanza-app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Stellar](https://img.shields.io/badge/Stellar-testnet-7B3FE4.svg)](https://stellar.org)
-[![Soroban](https://img.shields.io/badge/Soroban-soroban--sdk%2029-00E5FF.svg)](https://soroban.stellar.org)
+[![Soroban SDK](https://img.shields.io/badge/Soroban%20SDK-30.1.0-00E5FF.svg)](https://github.com/Streams-Hq/stanza-core)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org/)
 
-**[Documentation](https://streams-hq.github.io/stanza/)** ·
-**[Contract on Stellar.Expert](https://stellar.expert/explorer/testnet/contract/CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP)** ·
-**[Drips Wave backlog](https://github.com/Streams-Hq/stanza/issues)**
+**[Documentation](https://streams-hq.github.io/stanza-app/)** ·
+**[Core protocol](https://github.com/Streams-Hq/stanza-core)** ·
+**[Drips Wave backlog](https://github.com/Streams-Hq/stanza-app/issues)**
 
 </div>
+
+## Two repositories, one protocol
+
+| Repository | Role | Contents |
+| --- | --- | --- |
+| [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core) | **Core protocol** | Soroban contract (`contracts/stanza`), 15 Rust unit tests, protocol specification, and the testnet deployment record |
+| `Streams-Hq/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, the Next.js web app, and this documentation site |
+
+The two repositories connect through one value: the deployed contract id from
+[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json).
+The core contract targets the latest Stellar build guide: Rust stable,
+`wasm32v1-none`, `soroban-sdk` 30.1.0, and `stellar-cli` 30.1.0+ with
+`stellar contract build`.
 
 ## Live on testnet
 
 | | |
 | --- | --- |
 | Contract | [`CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP`](https://stellar.expert/explorer/testnet/contract/CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP) |
-| Wasm hash | `4638029cba67555f31ef4404e3c08b3fa507f987cf291308a7dfc445245ebf38` |
-| Deploy tx | [`ecb8c29a…`](https://stellar.expert/explorer/testnet/tx/ecb8c29af6a1c8f285fa0a8c46985dca02d320e09c07bdfb3fa77e57d544a276) |
+| Contract source | [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core/blob/main/contracts/stanza/src/lib.rs) |
+| Deployment record | [`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json) |
 | Demo plan | plan `#0` — 1 XLM / 30 days, 12-cycle cap |
 | Demo subscription | subscription `#0` — 1 cycle charged (`total_paid = 10,000,000` stroops) |
 | Network | Stellar testnet (`Test SDF Network ; September 2015`) |
 
-The full record lives in [`deployments/testnet.json`](./deployments/testnet.json).
+## What this app does
 
-## Why this exists
+A merchant publishes a plan once in the core contract. A subscriber approves a
+capped SEP-41 allowance and subscribes. Every cycle, anyone can settle the
+charge, and the contract pulls exactly one cycle's price from the subscriber's
+wallet to the merchant's. The contract never holds customer funds.
 
-Stellar has payments, assets, and streaming-style escrows, but no native way to
-bill a subscription. The alternatives are manual transfers every month, a
-custodial processor that holds the mandate, or prepaying a balance to the
-merchant.
+This repository makes that protocol usable:
 
-Stanza is the missing primitive:
-
-- **The mandate is an allowance.** SEP-41 `approve` grants the contract a capped,
-  expiring, revocable right to pull. It is enforced by the token contract, not by
-  a backend.
-- **The money never leaves the wallet.** Between charges the subscriber's funds
-  stay in their own account. The contract holds no balance, has no admin key, and
-  cannot move funds anywhere except subscriber → merchant for the plan price.
-- **The clock is the ledger.** A charge is valid only when
-  `ledger.timestamp() >= next_charge_at`. No cron, no keeper trust.
-- **Charging is permissionless.** Merchants, subscribers, and public keepers all
-  settle the same cycle with the same result.
-- **Cancelling is unilateral.** One signature, effective immediately, with
-  nothing to refund.
-
-## How a cycle settles
-
-```
-merchant:  create_plan(token, amount, period, trial, max_cycles)
-subscriber: approve(stanza, amount * N cycles)      ← SEP-41 allowance
-subscriber: subscribe(plan_id)
-anyone:     charge(sub_id)  → transfer_from(subscriber → merchant, amount)
-subscriber: pause | resume | cancel | approve more
-merchant:   set_plan_active(false)                  ← retire the plan
-```
-
-Each successful `charge` moves exactly one `amount`, advances `next_charge_at`
-by exactly one `period`, increments `cycles_charged`, and marks the subscription
-`completed` when the plan's cycle cap is reached. See
-[How billing works](https://streams-hq.github.io/stanza/protocol/).
+- **`packages/sdk`** — `@stanza/sdk`: a typed TypeScript client that builds and
+  simulates transactions, encodes arguments to XDR, parses plans and
+  subscriptions, reads allowances, decodes contract events, and mirrors the
+  contract's billing math with `bigint` only.
+- **`indexer`** — `@stanza/indexer`: a long-running service that polls Soroban
+  RPC for contract events, persists a SQLite read model, and serves a REST API
+  including the `/api/subscriptions/due` keeper queue. It is a cache; the chain
+  is always authoritative.
+- **`apps/web`** — the Next.js 14 app (Tailwind, Freighter): merchant dashboard,
+  plan creation, plan and subscription pages, subscriber controls, and the
+  permissionless charge queue.
 
 ## Architecture
 
-This repository is self-contained: the Soroban contract is here, not in a
-separate repo.
-
 ```
-stanza/
-├── contracts/
-│   └── stanza/               # Soroban contract (Rust, soroban-sdk 29)
-│       ├── src/lib.rs        # plans, subscriptions, charges, events
-│       └── src/test.rs       # 15 unit tests against a real SAC token
-├── packages/
-│   └── sdk/                  # @stanza/sdk — typed client + billing math
-│       └── src/
-│           ├── client.ts     # reads, writes, allowance, events
-│           ├── xdr.ts        # ScVal conversion + record parsers
-│           ├── math.ts       # cycle math mirrored from Rust
-│           ├── events.ts     # typed event decoding
-│           └── types.ts      # Plan, Subscription, event shapes
-├── indexer/                  # @stanza/indexer — events → SQLite → REST
-│   └── src/
-│       ├── indexer.ts        # Soroban RPC event poller
-│       ├── db.ts             # plans, subscriptions, charges, events
-│       └── server.ts         # API incl. /api/subscriptions/due
+stanza-app/
 ├── apps/
 │   └── web/                  # Next.js 14 app (Tailwind, Freighter)
 │       └── src/
@@ -104,24 +77,43 @@ stanza/
 │           ├── components/   # PlanCard, SubscriptionCard, StatusBadge, wallet
 │           ├── hooks/        # useFreighter
 │           └── lib/          # RPC config, SDK client, indexer API
+├── packages/
+│   └── sdk/                  # @stanza/sdk — typed client + billing math
+│       └── src/
+│           ├── client.ts     # reads, writes, allowance, events
+│           ├── xdr.ts        # ScVal conversion + record parsers
+│           ├── math.ts       # cycle math mirrored from the core contract
+│           ├── events.ts     # typed event decoding
+│           └── types.ts      # Plan, Subscription, event shapes
+├── indexer/                  # @stanza/indexer — events → SQLite → REST API
+│   └── src/
+│       ├── indexer.ts        # Soroban RPC event poller
+│       ├── db.ts             # plans, subscriptions, charges, events
+│       └── server.ts         # API incl. /api/subscriptions/due
 ├── docs/                     # MkDocs Material documentation site
-├── deployments/              # committed testnet deployment records
-├── scripts/                  # testnet deploy, issue backlog, repo rename/settings
+├── scripts/                  # issue backlog + repository settings
 └── mkdocs.yml
 ```
 
+The Soroban contract, its Rust tests, and the deployment record live in
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
+
 ## Quick start
 
-Prerequisites: Node 20+, pnpm 10, Rust stable, the `wasm32v1-none` target, and
-Stellar CLI 25.2.0+ (required by `soroban-sdk` 29 to build wasm).
+Prerequisites:
+
+- Node.js 20+ and pnpm 10.30.1 (pinned in `package.json`).
+- A browser wallet on Stellar testnet ([Freighter](https://www.freighter.app)).
+
+The contract is already deployed on testnet. To build or redeploy the contract
+you also need Rust stable and `stellar-cli` 30.1.0+ (see
+[`stanza-core`](https://github.com/Streams-Hq/stanza-core) for the latest
+Stellar build guide).
 
 ```bash
-git clone https://github.com/Streams-Hq/stanza.git
-cd stanza
+git clone https://github.com/Streams-Hq/stanza-app.git
+cd stanza-app
 pnpm install
-
-pnpm contract:test     # 15 Rust unit tests
-pnpm contract:build    # stellar contract build → wasm
 
 cp apps/web/.env.example apps/web/.env.local
 cp indexer/.env.example indexer/.env
@@ -129,9 +121,8 @@ cp indexer/.env.example indexer/.env
 pnpm dev               # web :3000, indexer :3001, SDK watcher
 ```
 
-Open `http://localhost:3000`, connect Freighter on testnet, publish a plan, and
-subscribe from a second account. To use your own contract instead of the
-committed testnet one, run `pnpm deploy:testnet` and update both env files.
+Open `http://localhost:3000`, connect Freighter on testnet, and publish a plan
+or subscribe to the demo plan.
 
 ### Scripts
 
@@ -140,16 +131,17 @@ committed testnet one, run `pnpm deploy:testnet` and update both env files.
 | `pnpm dev` | web app + indexer + SDK watcher |
 | `pnpm build` | build SDK, indexer, and web |
 | `pnpm test` | workspace tests (SDK math + event decoding) |
-| `pnpm contract:test` | contract unit tests |
-| `pnpm contract:build` | build the deployable wasm |
-| `pnpm deploy:testnet` | deploy the contract to Stellar testnet |
+| `pnpm --filter @stanza/sdk test` | build and run the 16 SDK tests |
+| `pnpm --filter @stanza/indexer build` | compile the indexer |
+| `pnpm --filter @stanza/web build` | build the Next.js app |
 | `pnpm docs:serve` / `docs:build` | docs preview / strict build |
 
 ## Deployment
 
-- **Contract:** `pnpm contract:build && pnpm deploy:testnet`, or
-  `stellar contract deploy`. Details in
-  [Deployment](https://streams-hq.github.io/stanza/developers/deployment/).
+- **Contract:** lives in `stanza-core`; see its
+  [deployment guide](https://github.com/Streams-Hq/stanza-core/blob/main/docs/developers/deployment.md).
+  After a redeploy, update the contract id in `apps/web/.env.local` and
+  `indexer/.env`, and in the hosting environment variables.
 - **Web app:** Vercel, with **Root Directory `apps/web`** and "Include files
   outside the Root Directory" enabled; `apps/web/vercel.json` installs from the
   workspace root and builds the SDK before the app. Set the `NEXT_PUBLIC_*`
@@ -158,18 +150,20 @@ committed testnet one, run `pnpm deploy:testnet` and update both env files.
   (Render, Fly.io, Railway). It is a cache; the app falls back to Soroban RPC
   simulations when it is unavailable.
 
+Details: [Deployment](https://streams-hq.github.io/stanza-app/developers/deployment/).
+
 ## Environment
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `NEXT_PUBLIC_STANZA_CONTRACT_ID` | Deployed contract | testnet deployment above |
+| `NEXT_PUBLIC_STANZA_CONTRACT_ID` | Deployed core contract | testnet deployment above |
 | `NEXT_PUBLIC_SOROBAN_RPC_URL` | Soroban RPC | `https://soroban-testnet.stellar.org` |
 | `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` | Network | `Test SDF Network ; September 2015` |
 | `NEXT_PUBLIC_INDEXER_URL` | Indexer REST base | `http://localhost:3001` |
 | `NEXT_PUBLIC_DEFAULT_TOKEN_ADDRESS` | Default asset (XLM SAC) | `CDLZFC3S…GCYSC` |
 | `STANZA_CONTRACT_ID` | Contract the indexer follows | testnet deployment above |
 
-Full tables: [Environment variables](https://streams-hq.github.io/stanza/developers/environment/).
+Full tables: [Environment variables](https://streams-hq.github.io/stanza-app/developers/environment/).
 
 ## Contributing
 
@@ -181,20 +175,25 @@ Read [`CONTRIBUTING.md`](./CONTRIBUTING.md). One logical change per PR,
 Conventional Commits, green CI, one maintainer review.
 
 ```bash
-# contract
-pnpm contract:test
-cargo fmt --manifest-path contracts/stanza/Cargo.toml --check
-
 # TypeScript
 pnpm --filter @stanza/sdk test
+pnpm --filter @stanza/web build
 pnpm build
+
+# Docs
+pnpm docs:build
 ```
+
+Contract work (Rust, `soroban-sdk` 30.1.0) belongs in
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
 
 ## Security
 
-Unaudited, testnet-only software. The contract holds no funds and has no admin
-key, but it has not been externally reviewed. Read
-[`SECURITY.md`](./SECURITY.md) before using it for anything of value.
+The app is unaudited, testnet-only software. The SDK only prepares unsigned
+transactions, the wallet holds the keys, and the indexer is a read-side cache.
+The contract holds no funds and has no admin key. Read
+[`SECURITY.md`](./SECURITY.md) before using anything here for real payments, and
+see the core repository's security policy for contract-specific reports.
 
 ## License
 

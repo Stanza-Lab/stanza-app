@@ -74,22 +74,29 @@ service:
    top up the allowance in their wallet at any time. The merchant can retire a
    plan, which stops future charges without touching existing balances.
 
-## What is in this repository
+## The two repositories
 
-This is a single, self-contained monorepo. The contract is **not** in a separate
-repository.
+Stanza is split along the protocol/application boundary into two related
+repositories in the `Streams-Hq` organization:
 
-- **`contracts/stanza`** — the Soroban contract in Rust, with 15 unit tests that
-  exercise the full lifecycle on a real SAC token.
-- **`packages/sdk`** — the typed TypeScript client: transaction builders,
-  XDR encoding, plan/subscription parsers, allowance helpers, event decoding,
-  and the billing math mirrored exactly from Rust.
-- **`indexer`** — a service that follows contract events over Soroban RPC,
-  persists a read model in SQLite, and exposes a REST API including a keeper
-  queue of everything due now.
-- **`apps/web`** — the Next.js app: merchant plans, plan discovery,
-  subscribe-with-allowance, subscriber controls, and a permissionless charge
-  button.
+- **[`stanza-core`](https://github.com/Streams-Hq/stanza-core)** — the core
+  protocol: the Soroban contract in Rust (`contracts/stanza`), its 15 unit tests
+  on a real SAC token, the protocol reference, and the testnet deployment
+  record. It targets the latest Stellar build guide (`soroban-sdk` 30.1.0,
+  `stellar-cli` 30.1.0+, `wasm32v1-none`, `stellar contract build`).
+- **`stanza-app`** (this repository) — the application layer:
+  - **`packages/sdk`** — the typed TypeScript client: transaction builders,
+    XDR encoding, plan/subscription parsers, allowance helpers, event decoding,
+    and the billing math mirrored exactly from the core contract.
+  - **`indexer`** — a service that follows contract events over Soroban RPC,
+    persists a read model in SQLite, and exposes a REST API including a keeper
+    queue of everything due now.
+  - **`apps/web`** — the Next.js app: merchant plans, plan discovery,
+    subscribe-with-allowance, subscriber controls, and a permissionless charge
+    button.
+
+The two connect through the deployed contract id from
+`stanza-core/deployments/testnet.json`.
 
 !!! note "The chain is authoritative"
     The indexer is a cache. Every page falls back to direct Soroban RPC

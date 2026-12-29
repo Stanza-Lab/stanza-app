@@ -1,59 +1,67 @@
-# Contributing to Stanza
+# Contributing to Stanza App
 
 Thanks for taking the time to contribute. Stanza is an open-source Soroban
 protocol in the Stellar Drips Wave program, and the issue backlog is labelled so
 you can pick work at a comfortable level.
+
+This repository is the **application layer**: the TypeScript SDK, the event
+indexer, and the Next.js web app. The smart contract lives in the companion
+core repository, [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
+Contract issues are tracked there.
 
 By participating you agree to be respectful and constructive. Harassment or
 personal attacks are not tolerated in issues, PRs, or discussions.
 
 ## Ways to contribute
 
-- **Code:** contract, SDK, indexer, web app.
-- **Tests:** invariants for the contract, property tests for the billing math,
-  end-to-end flows against a local network.
+- **Code:** SDK, indexer, web app.
+- **Tests:** billing math and event decoding for the SDK, API tests for the
+  indexer, end-to-end flows against testnet.
 - **Docs:** the MkDocs site, guides, and code comments.
 - **Review:** reading other people's PRs is a contribution.
 - **Bug reports:** a minimal reproduction is worth more than a long description.
 
 ## Pick an issue
 
-1. Browse [issues](https://github.com/Streams-Hq/stanza/issues) and filter by
-   `good first issue` or `Stellar Wave`.
+1. Browse [issues](https://github.com/Streams-Hq/stanza-app/issues) and filter
+   by `good first issue` or `Stellar Wave`.
 2. Comment on the issue to claim it. Wait for a maintainer to assign it before
    starting large work.
 3. If you want to work on something that is not filed, open an issue first so we
    can agree on scope.
+4. For contract changes, open the issue in
+   [`stanza-core`](https://github.com/Streams-Hq/stanza-core/issues).
 
 ## Set up
 
 ```bash
-git clone https://github.com/Streams-Hq/stanza.git
-cd stanza
+git clone https://github.com/Streams-Hq/stanza-app.git
+cd stanza-app
 pnpm install
 
-# contract toolchain
-rustup target add wasm32v1-none
-# Stellar CLI 25.2.0+ is required to build wasm
+cp apps/web/.env.example apps/web/.env.local
+cp indexer/.env.example indexer/.env
 ```
 
 Full instructions: [docs/developers/local-setup.md](docs/developers/local-setup.md).
+
+The app talks to the testnet contract deployed from `stanza-core`. You do not
+need Rust or the Stellar CLI to work on the SDK, indexer, web app, or docs.
 
 ## Branch and commits
 
 Branch from `main`:
 
 ```text
-feat/contract-…      fix/sdk-…
-docs/…               test/…
+feat/sdk-…      fix/web-…
+docs/…          test/…
 ```
 
-Use Conventional Commits with a scope of `contract`, `sdk`, `indexer`, `web`, or
-`docs`:
+Use Conventional Commits with a scope of `sdk`, `indexer`, `web`, or `docs`:
 
 ```text
-feat(contract): support plan end dates
-fix(sdk): map NotDue to a readable error
+feat(sdk): add a waitForTransaction helper
+fix(web): show a clear error when the allowance is missing
 docs(guides): explain allowance top-ups
 ```
 
@@ -66,37 +74,27 @@ Run the checks for the area you touched. All of them run in CI anyway.
 
 | Area | Command |
 | --- | --- |
-| Contract | `pnpm contract:test` |
-| Contract formatting | `cargo fmt --manifest-path contracts/stanza/Cargo.toml --check` |
 | SDK | `pnpm --filter @stanza/sdk test` |
 | Indexer | `pnpm --filter @stanza/indexer build` |
-| Web | `pnpm --filter web build` |
+| Web | `pnpm --filter @stanza/web build` |
 | Docs | `pnpm docs:build` |
 | Everything | `pnpm build && pnpm test` |
 
-## Contract rules
+## Application rules
 
-- The contract is **immutable once deployed**. A breaking change means a new
-  contract id, a new `deployments/testnet.json` record, and a note in the PR
-  explaining the migration path for existing plans.
-- Every state-changing function must keep checks-effects-interactions: write
-  state before calling the token contract.
-- Use checked arithmetic (`checked_add`, etc.) and map overflow to
-  `Error::MathOverflow`.
-- Never add custody. The contract must not hold a token balance; a test asserts
-  `balance(contract) == 0` after every flow.
-- New behavior needs tests that assert invariants, including failure paths
-  (`NotDue`, `SubNotActive`, `CycleLimitReached`, missing allowance).
-- Bump the error table in `docs/contract-reference.md` if you add a variant.
-
-## TypeScript rules
-
-- `bigint` for every amount, everywhere. No floats, no `Number()` on token
+- **The contract is the source of truth.** The core contract is immutable once
+  deployed; contract changes go to `stanza-core`, with a new deployment id and a
+  note in that PR.
+- **All contract calls go through `@stanza/sdk`.** Do not hand-roll XDR in the
+  app or the indexer.
+- **Reads have an on-chain fallback.** The indexer is a cache; pages must still
+  work from direct Soroban RPC simulations when it is unavailable.
+- **`bigint` for every amount, everywhere.** No floats, no `Number()` on token
   amounts.
-- All contract calls go through `packages/sdk`. Do not hand-roll XDR in the app
-  or the indexer.
-- Reads must have an on-chain fallback; the indexer is a cache.
-- Errors surfaced to users should be actionable ("approve more allowance",
+- **Keep contract constants in sync.** If `stanza-core` changes error codes,
+  event topics, or record shapes, update `packages/sdk`, the indexer, and the
+  docs in the same change.
+- **Errors surfaced to users should be actionable** ("approve more allowance",
   "retired plan"), not raw host errors.
 
 ## Docs

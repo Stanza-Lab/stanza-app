@@ -1,8 +1,9 @@
 # How billing works
 
 This page describes the state machine, the arithmetic, and the invariants of the
-Stanza contract. The Rust source is the authoritative specification:
-[`contracts/stanza/src/lib.rs`](https://github.com/Streams-Hq/stanza/blob/main/contracts/stanza/src/lib.rs).
+Stanza contract. The Rust source is the authoritative specification and lives
+in the companion core repository:
+[`streams-hq/stanza-core`](https://github.com/Streams-Hq/stanza-core/blob/main/contracts/stanza/src/lib.rs).
 
 ## The plan object
 

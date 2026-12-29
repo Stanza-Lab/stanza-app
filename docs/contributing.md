@@ -4,20 +4,25 @@ Thanks for your interest. Stanza takes part in the Stellar Drips Wave program,
 and the issue backlog is labelled so new contributors can find work at a
 comfortable level.
 
+This repository is the **application layer** (SDK, indexer, web app, docs). The
+Soroban contract lives in the companion core repository,
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core); contract
+issues belong there.
+
 The full guide lives in the repository:
 
-**→ [CONTRIBUTING.md](https://github.com/Streams-Hq/stanza/blob/main/CONTRIBUTING.md)**
+**→ [CONTRIBUTING.md](https://github.com/Streams-Hq/stanza-app/blob/main/CONTRIBUTING.md)**
 
 ## The short version
 
 1. **Claim an issue first.** Comment on it to avoid duplicate work.
 2. **Branch from `main`:** `feat/…`, `fix/…`, `docs/…`, `test/…`.
 3. **Commit in Conventional Commits** — `type(scope): description`, with scope
-   `contract`, `sdk`, `indexer`, `web`, or `docs`.
+   `sdk`, `indexer`, `web`, or `docs`.
 4. **Run the checks for what you touched.**
-   - contract: `pnpm contract:test` and `cargo fmt --manifest-path contracts/stanza/Cargo.toml --check`
    - SDK: `pnpm --filter @stanza/sdk test`
-   - app/indexer: `pnpm build`
+   - indexer: `pnpm --filter @stanza/indexer build`
+   - web: `pnpm --filter @stanza/web build`
    - docs: `pnpm docs:build`
 5. **Open a PR.** Green CI and one maintainer review are required; do not merge
    your own.
@@ -30,17 +35,17 @@ much work each one is.
 
 ## House rules
 
-- Node 20+, pnpm 10, Rust stable, Stellar CLI 25.2.0+.
+- Node 20+, pnpm 10.30.1. No Rust toolchain is needed for app work.
 - **Never use floating point for token amounts.** `bigint` in TypeScript,
-  `i128` in Rust.
+  `i128` in the core Rust contract.
 - All contract calls go through `packages/sdk`; do not hand-roll XDR in the app.
-- Contract changes need tests that assert invariants, not only the happy path.
+- Reads must have a direct Soroban RPC fallback; the indexer is a cache.
+- Contract error codes, event topics, and record shapes are owned by
+  `stanza-core`; update the SDK, indexer, and docs together when they change.
 - Behavior changes update the matching page under `docs/` in the same PR.
-- The contract is immutable once deployed. A breaking change needs a new
-  deployment id, a `deployments/` record, and a migration note in the PR.
 
 ## Security
 
 Do not open a public issue for a security problem. Follow the
-[security policy](https://github.com/Streams-Hq/stanza/blob/main/SECURITY.md)
+[security policy](https://github.com/Streams-Hq/stanza-app/blob/main/SECURITY.md)
 and report privately.

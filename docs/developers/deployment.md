@@ -1,8 +1,10 @@
 # Deployment
 
-Three deployables, three different hosting models: the contract on Stellar
-testnet, the web app on Vercel, and the indexer on a host that keeps a process
-alive.
+The application has two deployables with different hosting models: the web app
+on Vercel and the indexer on a host that keeps a process alive. The Soroban
+contract is built and deployed from the companion core repository,
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core); see its
+[deployment guide](https://github.com/Streams-Hq/stanza-core/blob/main/docs/developers/deployment.md).
 
 ```mermaid
 flowchart LR
@@ -12,55 +14,34 @@ flowchart LR
   I -->|polls getEvents| R["Soroban RPC"]
   W -->|simulate reads| R
   W -->|sign + submit writes| R
-  R --> C["stanza-subscriptions<br/>(Stellar testnet)"]
+  R --> C["stanza-subscriptions<br/>(Stellar testnet, from stanza-core)"]
 ```
 
-## 1. Contract (required)
+## 0. Contract (from `stanza-core`)
 
-The contract must exist before the app can do anything.
-
-### Option A — Stellar CLI
+The contract must exist before the app can do anything. Build it with the
+latest Stellar build guide in `stanza-core`:
 
 ```bash
 rustup target add wasm32v1-none
-pnpm contract:build
-
-stellar keys generate stanza-deployer --network testnet --fund
+stellar contract build
 stellar contract deploy \
-  --wasm contracts/stanza/target/wasm32v1-none/release/stanza_subscriptions.wasm \
+  --wasm target/wasm32v1-none/release/stanza_subscriptions.wasm \
   --source stanza-deployer \
   --network testnet
 ```
 
 The command prints `C…`. There is no `init` step: the contract is usable
-immediately.
+immediately. Commit the new id in
+[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json)
+and copy the id into both app env files
+(`NEXT_PUBLIC_STANZA_CONTRACT_ID` and `STANZA_CONTRACT_ID`).
 
-### Option B — script
-
-```bash
-STELLAR_SECRET=S... pnpm deploy:testnet
-```
-
-Without `STELLAR_SECRET` the script generates and funds a throwaway testnet
-keypair, then writes `deployments/testnet.json`.
-
-### After deploying
-
-1. Put the id in `apps/web/.env.local` (`NEXT_PUBLIC_STANZA_CONTRACT_ID`) and
-   `indexer/.env` (`STANZA_CONTRACT_ID`).
-2. Commit `deployments/testnet.json` so contributors and the docs point at the
-   same contract.
-3. Smoke-test:
-
-```bash
-stellar contract invoke --id $CONTRACT --network testnet -- plan_count
-```
-
-## 2. Web app on Vercel
+## 1. Web app on Vercel
 
 The app is a Next.js 14 package inside a pnpm workspace, so Vercel must treat
 `apps/web` as the project while installing from the workspace root.
-[`apps/web/vercel.json`](https://github.com/Streams-Hq/stanza/blob/main/apps/web/vercel.json)
+[`apps/web/vercel.json`](https://github.com/Streams-Hq/stanza-app/blob/main/apps/web/vercel.json)
 supplies the commands; the Root Directory itself is a dashboard setting.
 
 1. Push the repo, then **Add New → Project** in Vercel and import it.
@@ -70,33 +51,33 @@ supplies the commands; the Root Directory itself is a dashboard setting.
 3. **Include files outside the Root Directory in the Build Step:** enable it so
    the workspace lockfile and `packages/sdk` are present.
 4. **Framework preset:** Next.js (detected from `apps/web/package.json`).
-4. Add the environment variables below for **Production** and **Preview**:
+5. Add the environment variables below for **Production** and **Preview**:
 
    | Variable | Value |
    | --- | --- |
    | `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` | `Test SDF Network ; September 2015` |
    | `NEXT_PUBLIC_SOROBAN_RPC_URL` | `https://soroban-testnet.stellar.org` |
-   | `NEXT_PUBLIC_STANZA_CONTRACT_ID` | your `C…` contract id |
+   | `NEXT_PUBLIC_STANZA_CONTRACT_ID` | your `C…` contract id from `stanza-core` |
    | `NEXT_PUBLIC_INDEXER_URL` | public URL of the deployed indexer |
    | `NEXT_PUBLIC_DEFAULT_TOKEN_ADDRESS` | XLM SAC address |
    | `NEXT_PUBLIC_TOKEN_DECIMALS` | `7` |
    | `NEXT_PUBLIC_EXPLORER_BASE` | `https://stellar.expert/explorer/testnet` |
 
-5. Deploy. Vercel runs `pnpm install --frozen-lockfile`, builds
-   `@stanza/sdk`, then builds `web`.
-6. **Redeploy after any `NEXT_PUBLIC_*` change.** Next.js inlines them at build
+6. Deploy. Vercel runs `pnpm install --frozen-lockfile`, builds
+   `@stanza/sdk`, then builds `@stanza/web`.
+7. **Redeploy after any `NEXT_PUBLIC_*` change.** Next.js inlines them at build
    time; changing a value without a build leaves the old value in the bundle.
 
 !!! note "Vercel is optional but recommended"
-    The web app also runs on any Node host (`pnpm --filter web start`) or as a
-    static export target. Vercel is the least-configuration option because it
-    understands Next.js output.
+    The web app also runs on any Node host (`pnpm --filter @stanza/web start`) or
+    as a static export target. Vercel is the least-configuration option because
+    it understands Next.js output.
 
 The app degrades gracefully without an indexer: plan and subscription reads fall
 back to Soroban RPC simulations, and only the curated "Explore" list shrinks to
 the most recent 24 plans.
 
-## 3. Indexer (optional for reads, required for cached lists)
+## 2. Indexer (optional for reads, required for cached lists)
 
 A long-running Node process with a SQLite file — **not** a Vercel serverless
 function.
@@ -119,7 +100,7 @@ where they stopped.
 
 | Value | Must match across |
 | --- | --- |
-| Contract id | `NEXT_PUBLIC_STANZA_CONTRACT_ID` (web) = `STANZA_CONTRACT_ID` (indexer) = `deployments/testnet.json` |
+| Contract id | `NEXT_PUBLIC_STANZA_CONTRACT_ID` (web) = `STANZA_CONTRACT_ID` (indexer) = `deployments/testnet.json` in `stanza-core` |
 | Network | `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` = indexer passphrase = Freighter's selected network |
 | Indexer URL | `NEXT_PUBLIC_INDEXER_URL` = public HTTPS URL of the indexer service |
 

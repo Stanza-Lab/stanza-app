@@ -1,10 +1,10 @@
-site_name: Stanza
+site_name: Stanza App
 site_description: >-
-  Non-custodial recurring subscriptions on Stellar — Soroban contract, SDK,
-  indexer, and app documentation.
-site_url: https://streams-hq.github.io/stanza/
-repo_url: https://github.com/Streams-Hq/stanza
-repo_name: Streams-Hq/stanza
+  Stanza application documentation — TypeScript SDK, event indexer, and web app
+  for non-custodial recurring subscriptions on Stellar Soroban.
+site_url: https://streams-hq.github.io/stanza-app/
+repo_url: https://github.com/Streams-Hq/stanza-app
+repo_name: Streams-Hq/stanza-app
 edit_uri: edit/main/docs/
 copyright: Copyright &copy; 2026 Stanza contributors — MIT licensed
 
@@ -44,7 +44,7 @@ nav:
   - Introduction: introduction.md
   - Protocol:
       - How billing works: protocol.md
-      - Contract reference: contract-reference.md
+      - Core contract (stanza-core): https://github.com/Streams-Hq/stanza-core
   - User guides:
       - For merchants: guides/merchant.md
       - For subscribers: guides/subscriber.md
@@ -79,6 +79,8 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/Streams-Hq/stanza
+      link: https://github.com/Streams-Hq/stanza-app
+    - icon: fontawesome/brands/github
+      link: https://github.com/Streams-Hq/stanza-core
     - icon: fontawesome/solid/globe
       link: https://stellar.org

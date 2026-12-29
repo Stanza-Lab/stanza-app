@@ -5,6 +5,10 @@ and simulates transactions, encodes arguments to XDR, parses plans and
 subscriptions, reads allowances, decodes events, and mirrors the contract's
 billing math with `bigint` only.
 
+The SDK lives in this repository as the workspace package `@stanza/sdk` and
+talks to the contract deployed from the companion core repo,
+[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
+
 ```bash
 pnpm --filter @stanza/sdk build
 ```
@@ -102,7 +106,8 @@ transaction fee payer does not have to be the subscriber or the merchant.
 
 ## Billing math
 
-These mirror [`src/lib.rs`](https://github.com/Streams-Hq/stanza/blob/main/contracts/stanza/src/lib.rs)
+These mirror the core contract's
+[`src/lib.rs`](https://github.com/Streams-Hq/stanza-core/blob/main/contracts/stanza/src/lib.rs)
 exactly, so a UI countdown never disagrees with `charge`.
 
 ```ts
@@ -177,8 +182,8 @@ interface Subscription {
 ```
 
 Also exported: `ClientConfig`, `CreatePlanParams`, `SubscribeParams`,
-`ApproveAllowanceParams`, all event payload interfaces, `StanzaEvent`,
-`STANZA`-level formatters, and the `xdr` helpers `addressToScVal`, `u64ToScVal`,
+`ApproveAllowanceParams`, all event payload interfaces, `StanzaEvent`, the math
+and formatting helpers, and the `xdr` helpers `addressToScVal`, `u64ToScVal`,
 `u32ToScVal`, `i128ToScVal`, `boolToScVal`, `parsePlanScVal`,
 `parseSubscriptionScVal`.
 
