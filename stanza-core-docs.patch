@@ -1,0 +1,892 @@
+diff --git a/docs/application.md b/docs/application.md
+index ca05077..14c3910 100644
+--- a/docs/application.md
++++ b/docs/application.md
+@@ -108,6 +108,16 @@ platform before you build, and redeploy after a change.
+ - **After a core redeploy**: copy the new contract id into
+   `apps/web/.env.local`, `indexer/.env`, and the hosting environment variables.
+ 
++## Further reading
++
++- [App local setup](developers/app-local-setup.md)
++- [Environment variables](developers/environment.md)
++- [App deployment](developers/app-deployment.md)
++- [SDK reference](developers/sdk.md)
++- [Indexer API](developers/api.md)
++- [For merchants](guides/merchant.md)
++- [For subscribers](guides/subscriber.md)
++
+ ## Contributing
+ 
+ TypeScript, SDK, indexer, and web app work lives in
+diff --git a/docs/contributing.md b/docs/contributing.md
+index 3193164..c4be283 100644
+--- a/docs/contributing.md
++++ b/docs/contributing.md
+@@ -27,6 +27,20 @@ We use Stellar Wave, `good first issue`, `complexity: low`, `complexity: mid`,
+ - Add tests for failure paths.
+ - Update `docs/contract-reference.md` when the ABI changes.
+ 
++## Application (stanza-app)
++
++TypeScript, SDK, indexer, web app, and app-guide changes belong in
++[Stanza-Lab/stanza-app](https://github.com/Stanza-Lab/stanza-app).
++
++- Node.js 20+ and pnpm 10.30.1. No Rust toolchain is needed for app work.
++- Run the checks for what you touched:
++  `pnpm --filter @stanza/sdk test`,
++  `pnpm --filter @stanza/indexer build`,
++  `pnpm --filter @stanza/web build`.
++- Use `bigint` for token amounts, route contract calls through `@stanza/sdk`,
++  and keep Soroban RPC fallbacks for reads.
++- Update the matching page in this docs site when app behavior changes.
++
+ ## Security
+ 
+ Read [SECURITY.md](https://github.com/Stanza-Lab/stanza-core/blob/main/SECURITY.md)
+diff --git a/docs/developers/api.md b/docs/developers/api.md
+new file mode 100644
+index 0000000..5f880c5
+--- /dev/null
++++ b/docs/developers/api.md
+@@ -0,0 +1,182 @@
++# Indexer API
++
++The indexer follows the Stanza contract's events over Soroban RPC, persists a
++read model in SQLite, and serves a read-only REST API on port `3001`.
++
++Base URL: `NEXT_PUBLIC_INDEXER_URL` (local: `http://localhost:3001`).
++
++The indexer is a cache. Every app action is submitted to the contract, and every
++state read has a direct Soroban RPC fallback. Treat this API as an acceleration
++layer and an event archive, never as the source of truth.
++
++## `GET /health`
++
++```json
++{
++  "status": "ok",
++  "service": "stanza-indexer",
++  "lastLedger": 5458669,
++  "timestamp": "2026-10-29T23:40:00.000Z"
++}
++```
++
++## `GET /api/stats`
++
++```json
++{
++  "plans": 1,
++  "subscriptions": 1,
++  "activeSubscriptions": 1,
++  "merchants": 1,
++  "volume": "10000000"
++}
++```
++
++`volume` is the sum of `total_paid` across subscriptions, in base units, as a
++decimal string.
++
++## Plans
++
++### `GET /api/plans?limit=50&offset=0`
++
++```json
++{ "plans": [ /* PlanRecord[] */ ], "limit": 50, "offset": 0 }
++```
++
++### `GET /api/plans/{id}`
++
++```json
++{
++  "plan": {
++    "id": 0,
++    "merchant": "GANMJ…",
++    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
++    "amount": "10000000",
++    "period": 2592000,
++    "trial_period": 0,
++    "max_cycles": 12,
++    "active": 1,
++    "created_at": 1793317005,
++    "updated_at": 1793317005
++  }
++}
++```
++
++Errors: `400` invalid id, `404` unknown plan.
++
++### `GET /api/plans/merchant/{address}`
++
++```json
++{ "plans": [ /* PlanRecord[] */ ] }
++```
++
++### `GET /api/plans/{id}/subscriptions`
++
++```json
++{ "subscriptions": [ /* SubscriptionRecord[] */ ] }
++```
++
++## Subscriptions
++
++### `GET /api/subscriptions?limit=50&offset=0&status=active`
++
++`status` is optional: `active`, `paused`, `canceled`, `completed`.
++
++```json
++{ "subscriptions": [ /* SubscriptionRecord[] */ ], "limit": 50, "offset": 0 }
++```
++
++### `GET /api/subscriptions/{id}`
++
++```json
++{
++  "subscription": {
++    "id": 0,
++    "plan_id": 0,
++    "subscriber": "GBQDD…",
++    "started_at": 1793317005,
++    "next_charge_at": 1795909005,
++    "cycles_charged": 1,
++    "total_paid": "10000000",
++    "status": "active",
++    "created_at": 1793317005,
++    "updated_at": 1793317005
++  }
++}
++```
++
++### `GET /api/subscriptions/subscriber/{address}`
++
++```json
++{ "subscriptions": [ /* SubscriptionRecord[] */ ] }
++```
++
++### `GET /api/subscriptions/due?limit=50`
++
++The keeper queue: active subscriptions on active plans whose `next_charge_at`
++has passed and whose cycle cap is not reached.
++
++```json
++{
++  "dueAt": 1796000000,
++  "subscriptions": [ /* SubscriptionRecord[] */ ]
++}
++```
++
++### `GET /api/subscriptions/{id}/charges`
++
++```json
++{
++  "charges": [
++    {
++      "id": 1,
++      "sub_id": 0,
++      "plan_id": 0,
++      "amount": "10000000",
++      "cycles_charged": 1,
++      "ledger": 5458701,
++      "ledger_closed_at": "2026-10-29T23:37:12Z",
++      "tx_hash": "…"
++    }
++  ]
++}
++```
++
++## Events
++
++### `GET /api/events/{subId}`
++
++Raw event archive for one subscription, oldest first.
++
++```json
++{
++  "events": [
++    {
++      "id": 1,
++      "sub_id": 0,
++      "event_type": "charged",
++      "ledger": 5458701,
++      "ledger_closed_at": "2026-10-29T23:37:12Z",
++      "data": "{ \"sub_id\": 0, \"amount\": \"10000000\" }",
++      "tx_hash": "…"
++    }
++  ]
++}
++```
++
++`event_type` is one of `subscribed`, `charged`, `paused`, `resumed`, `canceled`.
++
++## Amounts
++
++`amount`, `total_paid`, and `volume` are `i128` values serialized as decimal
++strings so JavaScript never loses precision. Parse them with `BigInt(...)`.
++
++## Running it
++
++```bash
++pnpm --filter @stanza/indexer dev                     # tsx watch, :3001
++pnpm --filter @stanza/indexer build && node indexer/dist/server.js
++```
++
++Required env: `STANZA_CONTRACT_ID`, `SOROBAN_RPC_URL`. See
++[Environment variables](environment.md).
+diff --git a/docs/developers/app-deployment.md b/docs/developers/app-deployment.md
+new file mode 100644
+index 0000000..29d81ca
+--- /dev/null
++++ b/docs/developers/app-deployment.md
+@@ -0,0 +1,127 @@
++# App deployment
++
++The Stanza app has two deployables with different hosting models: the web app
++on Vercel and the indexer on a host that keeps a process alive. The Soroban
++contract is built and deployed from the companion core repository,
++[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core), which has
++already been rebased with `prompt.md` and is live on testnet; see its
++[deployment guide](https://github.com/Stanza-Lab/stanza-core/blob/main/docs/developers/deployment.md).
++
++```mermaid
++flowchart LR
++  U["Browser + Freighter"] --> W["Next.js app<br/>(Vercel)"]
++  W -->|reads: plans, subs, due queue| I["Stanza indexer<br/>(long-running Node)"]
++  I --> D[("SQLite")]
++  I -->|polls getEvents| R["Soroban RPC"]
++  W -->|simulate reads| R
++  W -->|sign + submit writes| R
++  R --> C["Stanza core contract<br/>(Stellar testnet, from stanza-core)"]
++```
++
++## 0. Contract (from `stanza-core`)
++
++The upgraded core contract is already built and deployed from `stanza-core`
++using the latest Stellar build guide. The canonical contract id lives in
++[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json),
++and both app env examples track it. Repeat these steps only when the contract
++source changes, then update the id in the deployment record and both app env
++files:
++
++```bash
++rustup target add wasm32v1-none
++stellar contract build
++stellar contract deploy \
++  --wasm target/wasm32v1-none/release/stanza_subscriptions.wasm \
++  --source stanza-deployer \
++  --network testnet
++```
++
++The command prints `C…`. There is no `init` step: the contract is usable
++immediately. Commit the new id in
++[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json)
++and copy the id into both app env files
++(`NEXT_PUBLIC_STANZA_CONTRACT_ID` and `STANZA_CONTRACT_ID`).
++
++## 1. Web app on Vercel
++
++The app is a Next.js 14 package inside a pnpm workspace, so Vercel must treat
++`apps/web` as the project while installing from the workspace root.
++[`apps/web/vercel.json`](https://github.com/Stanza-Lab/stanza-app/blob/main/apps/web/vercel.json)
++supplies the commands; the Root Directory itself is a dashboard setting.
++
++1. Push the repo, then **Add New → Project** in Vercel and import it.
++2. **Root Directory:** `apps/web`. Leaving it at the repository root fails with
++   `NEXT_NO_VERSION`, because the root `package.json` is the workspace manifest
++   and does not list `next`.
++3. **Include files outside the Root Directory in the Build Step:** enable it so
++   the workspace lockfile and `packages/sdk` are present.
++4. **Framework preset:** Next.js (detected from `apps/web/package.json`).
++5. Add the environment variables below for **Production** and **Preview**:
++
++   | Variable | Value |
++   | --- | --- |
++   | `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` | `Test SDF Network ; September 2015` |
++   | `NEXT_PUBLIC_SOROBAN_RPC_URL` | `https://soroban-testnet.stellar.org` |
++   | `NEXT_PUBLIC_STANZA_CONTRACT_ID` | your `C…` contract id from `stanza-core` |
++   | `NEXT_PUBLIC_INDEXER_URL` | public URL of the deployed indexer |
++   | `NEXT_PUBLIC_DEFAULT_TOKEN_ADDRESS` | XLM SAC address |
++   | `NEXT_PUBLIC_TOKEN_DECIMALS` | `7` |
++   | `NEXT_PUBLIC_EXPLORER_BASE` | `https://stellar.expert/explorer/testnet` |
++
++6. Deploy. Vercel runs `pnpm install --frozen-lockfile`, builds
++   `@stanza/sdk`, then builds `@stanza/web`.
++7. **Redeploy after any `NEXT_PUBLIC_*` change.** Next.js inlines them at build
++   time; changing a value without a build leaves the old value in the bundle.
++
++!!! note "Vercel is optional but recommended"
++    The web app also runs on any Node host (`pnpm --filter @stanza/web start`) or
++    as a static export target. Vercel is the least-configuration option because
++    it understands Next.js output.
++
++The app degrades gracefully without an indexer: plan and subscription reads fall
++back to Soroban RPC simulations, and only the curated "Explore" list shrinks to
++the most recent 24 plans.
++
++## 2. Indexer (optional for reads, required for cached lists)
++
++A long-running Node process with a SQLite file — **not** a Vercel serverless
++function.
++
++| Setting | Value |
++| --- | --- |
++| Root directory | `indexer` (or repo root with a filter) |
++| Install | `pnpm install --frozen-lockfile` |
++| Build | `pnpm --filter @stanza/indexer build` |
++| Start | `node dist/server.js` |
++| Health check | `GET /health` (includes `lastLedger`) |
++| Persistent disk | mount for `DB_PATH` (e.g. `/data/stanza.sqlite`) |
++| Env | `STANZA_CONTRACT_ID`, `SOROBAN_RPC_URL`, `STELLAR_NETWORK_PASSPHRASE`, `DB_PATH` |
++
++Without a persistent disk the index rebuilds from `START_LEDGER` on every
++restart. With the cursor stored in the `meta` table, restarts resume exactly
++where they stopped.
++
++## Wiring checklist
++
++| Value | Must match across |
++| --- | --- |
++| Contract id | `NEXT_PUBLIC_STANZA_CONTRACT_ID` (web) = `STANZA_CONTRACT_ID` (indexer) = `deployments/testnet.json` in `stanza-core` |
++| Network | `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` = indexer passphrase = Freighter's selected network |
++| Indexer URL | `NEXT_PUBLIC_INDEXER_URL` = public HTTPS URL of the indexer service |
++
++## Post-deployment verification
++
++1. `GET /health` returns `{ "status": "ok", "lastLedger": > 0 }`.
++2. `GET /api/plans` includes the demo plan (or your plan).
++3. Open the web app, connect Freighter on testnet, and load `/plans/0`.
++4. Publish a plan, subscribe with an allowance, and charge one cycle.
++5. Confirm the `charged` event on Stellar.Expert and that the merchant balance
++   increased by exactly one cycle price.
++
++## Costs
++
++- **Contract:** one upload + one create transaction on testnet (free testnet
++  XLM), plus rent pre-paid in the contract's TTL extensions.
++- **Vercel:** hobby tier is enough; the app is static + client-side RPC calls.
++- **Indexer:** the smallest always-on instance with a 1 GB disk.
++- **Per charge:** one Stellar network fee, a fraction of a cent.
+diff --git a/docs/developers/app-local-setup.md b/docs/developers/app-local-setup.md
+new file mode 100644
+index 0000000..9e1509e
+--- /dev/null
++++ b/docs/developers/app-local-setup.md
+@@ -0,0 +1,90 @@
++# App local setup
++
++This page gets the SDK, indexer, and web app running against Stellar testnet.
++The Soroban contract lives in the companion core repository,
++[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core), which has
++Its testnet deployment is live, so you do not need Rust to run the app.
++
++## Prerequisites
++
++| Tool | Version | Notes |
++| --- | --- | --- |
++| Node.js | 20+ | app, SDK, indexer |
++| pnpm | 10.30.1 | pinned by `packageManager` |
++| Freighter | latest | browser wallet on testnet |
++
++To build or redeploy the contract you also need the core toolchain from the
++latest Stellar build guide:
++
++| Tool | Version | Notes |
++| --- | --- | --- |
++| Rust | stable (1.92+; current stable 1.101.0) | `stellar-cli` 30.1.0 rejects Rust 1.91.0 |
++| `wasm32v1-none` target | — | `rustup target add wasm32v1-none` |
++| Stellar CLI | 30.1.0+ | required by `soroban-sdk` 30 to run `stellar contract build` |
++
++Contract development and deployment steps are in
++[`stanza-core`](https://github.com/Stanza-Lab/stanza-core).
++
++## Clone and install
++
++```bash
++git clone https://github.com/Stanza-Lab/stanza-app.git
++cd stanza-app
++pnpm install
++```
++
++## Configure environment
++
++```bash
++cp apps/web/.env.example apps/web/.env.local
++cp indexer/.env.example indexer/.env
++```
++
++Both files already point at the upgraded testnet deployment recorded in
++[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json).
++After redeploying the contract, replace the id in both files.
++
++## Run
++
++```bash
++pnpm dev
++```
++
++This starts:
++
++- the SDK in watch mode,
++- the indexer and REST API on `http://localhost:3001`,
++- the web app on `http://localhost:3000`.
++
++Or individually:
++
++```bash
++pnpm --filter @stanza/sdk build
++pnpm --filter @stanza/indexer dev
++pnpm --filter @stanza/web dev
++```
++
++Open `http://localhost:3000`, connect Freighter on testnet, and publish a plan.
++
++## Checks
++
++```bash
++pnpm --filter @stanza/sdk test           # 16 TypeScript tests
++pnpm build                               # SDK + indexer + web
++```
++
++## Common problems
++
++- **`better-sqlite3` bindings missing** — the repo allows the native build via
++  `onlyBuiltDependencies` in `pnpm-workspace.yaml`. If a binding is still
++  missing, run `pnpm rebuild better-sqlite3`; it needs `node-gyp`, Python 3,
++  `make`, and a C++ compiler.
++- **Web app shows empty lists** — the indexer starts 100 ledgers behind the tip,
++  so recent activity appears on the next poll. Pages still fall back to direct
++  RPC reads.
++- **`NEXT_PUBLIC_*` changes have no effect** — they are inlined at build time.
++  Restart `next dev`, or rebuild and redeploy the app.
++- **Freighter rejects the network** — set the extension to testnet; the app signs
++  for `Test SDF Network ; September 2015`.
++- **Contract source or deployment questions** — see
++  [`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core).
+diff --git a/docs/developers/environment.md b/docs/developers/environment.md
+new file mode 100644
+index 0000000..d1e4197
+--- /dev/null
++++ b/docs/developers/environment.md
+@@ -0,0 +1,62 @@
++# Environment variables
++
++Every value the app and indexer read, with testnet defaults.
++
++## Frontend — `apps/web/.env.local`
++
++`NEXT_PUBLIC_*` values are **inlined at build time**. Set them in your hosting
++platform before building, and redeploy after changing them.
++
++| Variable | Required | Testnet default | Purpose |
++| --- | --- | --- | --- |
++| `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` | yes | `Test SDF Network ; September 2015` | Network the wallet signs for |
++| `NEXT_PUBLIC_SOROBAN_RPC_URL` | yes | `https://soroban-testnet.stellar.org` | Soroban RPC endpoint |
++| `NEXT_PUBLIC_STANZA_CONTRACT_ID` | yes | `CCU46KKVJ5DS4V4XUEMZBY4S2W5YUTMIE7JIUAQ3DJGMYRYIII6C35VM` | Deployed core contract (matches `stanza-core/deployments/testnet.json`) |
++| `NEXT_PUBLIC_INDEXER_URL` | no | `http://localhost:3001` | Indexer REST base URL |
++| `NEXT_PUBLIC_DEFAULT_TOKEN_ADDRESS` | no | native XLM SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | Token pre-filled in the plan form |
++| `NEXT_PUBLIC_TOKEN_DECIMALS` | no | `7` | Display precision for amounts |
++| `NEXT_PUBLIC_EXPLORER_BASE` | no | `https://stellar.expert/explorer/testnet` | Explorer links for transactions and the contract |
++
++!!! warning "The XLM SAC is not the Stanza contract"
++    `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` is the native XLM
++    Stellar Asset Contract — the *asset* being billed. The Stanza contract goes in
++    `NEXT_PUBLIC_STANZA_CONTRACT_ID`.
++
++## Indexer — `indexer/.env`
++
++| Variable | Required | Default | Purpose |
++| --- | --- | --- | --- |
++| `PORT` | no | `3001` | REST API port |
++| `SOROBAN_RPC_URL` | yes | `https://soroban-testnet.stellar.org` | Soroban RPC endpoint |
++| `STELLAR_NETWORK_PASSPHRASE` | yes | `Test SDF Network ; September 2015` | Network passphrase |
++| `STANZA_CONTRACT_ID` | yes | `CCU46KKVJ5DS4V4XUEMZBY4S2W5YUTMIE7JIUAQ3DJGMYRYIII6C35VM` | Contract to index (matches the testnet deployment record) |
++| `START_LEDGER` | no | `0` | First ledger to scan with no stored cursor |
++| `DB_PATH` | no | `stanza.sqlite` | SQLite file path |
++
++`STANZA_CONTRACT_ID` must match `NEXT_PUBLIC_STANZA_CONTRACT_ID` for the same
++network. If it is empty, the indexer waits and re-reads the environment each poll
++instead of scanning the wrong contract.
++
++## Contract deployment record
++
++The upgraded contract is built and deployed from the core repository,
++[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core), and is
++live on testnet. Its deploy script prints:
++
++```text
++STANZA_CONTRACT_ID=C...
++NEXT_PUBLIC_STANZA_CONTRACT_ID=C...
++```
++
++and stores the full record in
++[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json)
++(contract id, wasm hash, deployer, RPC URL, timestamp). Copy the contract id
++into both app env files after a redeploy.
++
++## Example files
++
++- [`apps/web/.env.example`](https://github.com/Stanza-Lab/stanza-app/blob/main/apps/web/.env.example)
++- [`indexer/.env.example`](https://github.com/Stanza-Lab/stanza-app/blob/main/indexer/.env.example)
++
++Never commit a real `.env` or `.env.local`; both are git-ignored. Testnet keys
++generated by the deployment script are only meant for testnet.
+diff --git a/docs/developers/sdk.md b/docs/developers/sdk.md
+new file mode 100644
+index 0000000..b0a2ac6
+--- /dev/null
++++ b/docs/developers/sdk.md
+@@ -0,0 +1,194 @@
++# SDK reference
++
++`@stanza/sdk` is the typed TypeScript client for the Stanza contract. It builds
++and simulates transactions, encodes arguments to XDR, parses plans and
++subscriptions, reads allowances, decodes events, and mirrors the contract's
++billing math with `bigint` only.
++
++The SDK lives in this repository as the workspace package `@stanza/sdk` and
++talks to the contract deployed from the companion core repo,
++[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core).
++
++```bash
++pnpm --filter @stanza/sdk build
++```
++
++## Setup
++
++```ts
++import { StanzaClient } from '@stanza/sdk';
++
++const client = new StanzaClient({
++  rpcUrl: 'https://soroban-testnet.stellar.org',
++  networkPassphrase: 'Test SDF Network ; September 2015',
++  contractId: process.env.NEXT_PUBLIC_STANZA_CONTRACT_ID!,
++});
++```
++
++## Reads
++
++All reads are simulations against a dummy source account — no wallet, no funded
++account.
++
++| Method | Returns |
++| --- | --- |
++| `getPlan(planId: bigint)` | `Plan` |
++| `getSubscription(subId: bigint)` | `Subscription` |
++| `planCount()` / `subscriptionCount()` | `bigint` |
++| `plansOf(merchant)` / `subsOf(subscriber)` / `subsOfPlan(planId)` | `bigint[]` |
++| `isDue(subId)` | `boolean` |
++| `cyclesDue(subId)` | `number` |
++| `allowance(token, owner, spender)` | `bigint` |
++| `getEvents(startLedger, limit?)` | decoded `DecodedContractEvent[]` |
++
++```ts
++const plan = await client.getPlan(0n);
++const due = await client.cyclesDue(0n);
++const approved = await client.allowance(plan.token, subscriber, contractId);
++```
++
++Unknown ids fail with a `StanzaError` carrying the contract error code:
++
++```ts
++import { CONTRACT_ERRORS, StanzaError } from '@stanza/sdk';
++
++try {
++  await client.getPlan(99n);
++} catch (err) {
++  if (err instanceof StanzaError && err.code === 1) {
++    console.log(CONTRACT_ERRORS[1]); // "Plan not found"
++  }
++}
++```
++
++## Writes
++
++Each write returns an **unsigned, prepared** `Transaction` for the wallet to
++sign. Nothing is signed or submitted by the SDK.
++
++```ts
++// 1. Publish a plan (merchant signs)
++const planTx = await client.createPlanTx({
++  merchant: address,
++  token: XLM_SAC,
++  amount: 10_000_000n,     // 1 XLM per cycle
++  period: 2_592_000n,      // 30 days
++  trialPeriod: 604_800n,   // optional, 7-day trial
++  maxCycles: 12,           // optional, 0 = uncapped
++});
++
++// 2. Grant the allowance (subscriber signs)
++const approveTx = await client.approveAllowanceTx({
++  token: XLM_SAC,
++  owner: subscriber,
++  spender: contractId,
++  amount: 30_000_000n,               // 3 cycles
++  expirationLedger: latestLedger + 17_280 * 30,
++});
++
++// 3. Enrol (subscriber signs)
++const subTx = await client.subscribeTx({ subscriber, planId: 0n });
++
++// 4. Settle a due cycle (anyone signs, including a keeper)
++const chargeTx = await client.chargeTx({ subscriptionId: 0n }, keeperAddress);
++
++// 5. Subscriber controls
++await client.pauseTx({ subscriptionId: 0n, subscriber });
++await client.resumeTx({ subscriptionId: 0n, subscriber });
++await client.cancelTx({ subscriptionId: 0n, subscriber });
++
++// 6. Merchant controls
++await client.setPlanActiveTx({ planId: 0n, merchant, active: false });
++```
++
++`chargeTx` takes a `source` argument because charging is permissionless: the
++transaction fee payer does not have to be the subscriber or the merchant.
++
++## Billing math
++
++These mirror the core contract's
++[`src/lib.rs`](https://github.com/Stanza-Lab/stanza-core/blob/main/contracts/stanza/src/lib.rs)
++exactly, so a UI countdown never disagrees with `charge`.
++
++```ts
++import { billingProgress, cyclesDue, isDue } from '@stanza/sdk';
++
++cyclesDue(plan, sub, now);       // includes backlog, respects the cycle cap
++isDue(plan, sub, now);           // boolean
++billingProgress(plan, sub, now); // { dueCycles, cycleProgress, secondsUntilNext, cyclesRemaining }
++```
++
++Formatting helpers:
++
++```ts
++formatUnits(12_345_678n, 7);   // "1.2345678"
++parseUnits('1.2345678', 7);    // 12345678n
++formatPeriod(2_592_000n);      // "30 days"
++formatCountdown(90_061);       // "1d 1h 1m"
++committedValue(plan);          // plan.amount * plan.maxCycles, or null
++```
++
++## Events
++
++`getEvents` returns decoded events for this contract:
++
++```ts
++const events = await client.getEvents(startLedger);
++for (const event of events) {
++  if (event.kind === 'charged') {
++    console.log(event.data.subId, event.data.amount, event.data.nextChargeAt);
++  }
++}
++```
++
++Lower-level decoding is available for custom indexers:
++
++```ts
++import { parseStanzaEvent, EVENT_TOPIC_TO_KIND } from '@stanza/sdk';
++
++// topics/value are already scValToNative-decoded
++const event = parseStanzaEvent('charged', nativeValue);
++```
++
++Event kinds: `plan_created`, `subscribed`, `charged`, `subscription_updated`,
++`plan_status_changed`.
++
++## Types
++
++```ts
++interface Plan {
++  id: bigint;
++  merchant: string;
++  token: string;
++  amount: bigint;
++  period: bigint;
++  trialPeriod: bigint;
++  maxCycles: number;
++  active: boolean;
++}
++
++type SubStatus = 'active' | 'paused' | 'canceled' | 'completed';
++
++interface Subscription {
++  id: bigint;
++  planId: bigint;
++  subscriber: string;
++  startedAt: bigint;
++  nextChargeAt: bigint;
++  cyclesCharged: number;
++  totalPaid: bigint;
++  status: SubStatus;
++}
++```
++
++Also exported: `ClientConfig`, `CreatePlanParams`, `SubscribeParams`,
++`ApproveAllowanceParams`, all event payload interfaces, `StanzaEvent`, the math
++and formatting helpers, and the `xdr` helpers `addressToScVal`, `u64ToScVal`,
++`u32ToScVal`, `i128ToScVal`, `boolToScVal`, `parsePlanScVal`,
++`parseSubscriptionScVal`.
++
++## Precision
++
++Amounts are `i128` base units on-chain and `bigint` in TypeScript. There is no
++floating point anywhere in the SDK. Use `parseUnits` / `formatUnits` at the UI
++boundary and keep `bigint` everywhere else.
+diff --git a/docs/guides/merchant.md b/docs/guides/merchant.md
+new file mode 100644
+index 0000000..9806339
+--- /dev/null
++++ b/docs/guides/merchant.md
+@@ -0,0 +1,67 @@
++# For merchants
++
++This guide is for the person getting paid. You need a Stellar account and
++[Freighter](https://www.freighter.app) on **testnet**.
++
++## Before you start
++
++- Install Freighter and switch it to **Testnet**.
++- Fund the account from [Friendbot](https://laboratory.stellar.org/#account-creator?network=testnet).
++- Nothing else. Stanza has no signup, no API key, and no protocol fee.
++
++## Publish a plan
++
++1. Open the app and click **Connect wallet**.
++2. Go to **New plan**.
++3. Choose the asset: **XLM (SAC)** or a custom SEP-41 token contract.
++4. Enter the **price per cycle** — this is what a subscriber is charged each
++   cycle, not a deposit.
++5. Pick a **cycle length**: 7, 30, 90 days, or a year.
++6. Optionally add a **trial** (7, 14, or 30 days) and a **cycle cap**
++   (open-ended, 12, or 24).
++7. Click **Publish plan** and sign in Freighter.
++
++The plan is now a storage entry in the contract. Use **Copy link** on the plan
++page to share `/plans/{id}` with subscribers. Plan parameters are immutable; to
++change a price, retire the plan and publish a new one.
++
++## Get paid
++
++There is no cron job in Stanza. Once `next_charge_at` passes, the cycle is
++chargeable by **anyone** — you, the subscriber, or an automated keeper.
++
++- Open your plan page. Every subscriber row shows a progress bar and whether a
++  cycle is due.
++- Click **Charge N due** to settle one cycle. The contract pulls exactly one
++  cycle's price from the subscriber's approved allowance into your wallet.
++- If a subscriber has a backlog, the button shows how many cycles are due;
++  each click settles one.
++- A charge fails if the subscriber's allowance is exhausted or revoked. The
++  subscriber can top it up from their subscription page.
++
++Because charging is permissionless, you can also run a keeper loop against the
++indexer's `GET /api/subscriptions/due` endpoint. See the
++[Indexer API](../developers/api.md).
++
++## Retire a plan
++
++Open the plan page and click **Retire this plan**. New subscriptions are
++rejected and existing subscriptions stop being billable. Retiring is reversible
++and never moves funds. Subscribers see the plan as `Retired`.
++
++## What it costs
++
++- One network fee per transaction (publish, retire, charge) — a fraction of a
++  cent on testnet.
++- No protocol fee, no listing fee, no withdrawal fee.
++
++## Tips
++
++- **Price per cycle is exact.** If you want 5 XLM per 30 days, that is the number
++  the contract pulls every 30 days — not an annual price divided by 12.
++- **Use a trial to reduce friction.** The first charge is delayed by exactly the
++  trial length, and paused time is never billed.
++- **A cycle cap is a promise.** With `max_cycles = 12`, subscribers know the
++  contract cannot bill them more than 12 times.
++- **Keep the merchant key safe.** The contract has no admin and no recovery
++  path; only the merchant address can retire a plan.
+diff --git a/docs/guides/subscriber.md b/docs/guides/subscriber.md
+new file mode 100644
+index 0000000..6277670
+--- /dev/null
++++ b/docs/guides/subscriber.md
+@@ -0,0 +1,63 @@
++# For subscribers
++
++This guide is for the person paying. You need a Stellar account and
++[Freighter](https://www.freighter.app) on **testnet**.
++
++## What you are agreeing to
++
++When you subscribe, you approve a **SEP-41 allowance**: a maximum amount the
++Stanza contract may pull, for a limited time. Each charge takes exactly one
++cycle's price. Your money stays in your wallet until that moment, and you can
++pause, cancel, or revoke at any time.
++
++## Subscribe
++
++1. Connect Freighter and open a plan (from **Explore** or a link a merchant sent
++   you).
++2. Review the price, cycle length, trial, and cycle cap.
++3. Click **Approve & subscribe**. Freighter asks you to sign **two**
++   transactions:
++   - `approve` — grants the contract an allowance of three cycles.
++   - `subscribe` — records your schedule on-chain.
++4. You land on your subscription page with the first charge scheduled.
++
++A trial delays the first charge by exactly the trial length.
++
++## Manage your subscription
++
++On your subscription page you can:
++
++- **See what is due.** The progress ring and countdown use the same integer math
++  as the contract.
++- **Pause.** No charge is possible while paused. **Resume** restarts the cycle a
++  full period from now, so paused time is never billed.
++- **Cancel.** The app asks for confirmation before you sign. Cancelling is
++  permanent and immediate, and there is nothing to refund — the contract never
++  held your money.
++- **Top up the allowance.** Approve three more cycles when the allowance runs
++  low. If the allowance is exhausted, the merchant's charge fails until you do.
++
++You can also revoke the allowance directly in Freighter, without touching the
++subscription. The contract will simply be unable to charge.
++
++## Verify independently
++
++- Every settlement emits a `charged` event with the amount, cycle number, and
++  next due timestamp.
++- The subscription page links each charge to
++  [Stellar.Expert](https://stellar.expert/explorer/testnet).
++- Your allowance is a token-level fact: inspect it on the token contract itself
++  with `stellar contract invoke --id <token> -- allowance --from <you> --spender <stanza>`.
++
++## Troubleshooting
++
++- **"Charge failed" from the merchant.** Your allowance is exhausted, expired,
++  or revoked. Approve more cycles.
++- **The plan is retired.** No new charges can happen. You can cancel to keep your
++  history clean.
++- **Countdown shows "due now" but nothing happened.** Charging is permissionless
++  but not automatic; ask the merchant to charge, or use the charge button on
++  your subscription page. Anyone can settle it.
++- **Nothing appears in "My subscriptions".** The app reads your ids directly
++  from the contract. Confirm Freighter is on testnet and the same account is
++  selected.
+diff --git a/mkdocs.yml b/mkdocs.yml
+index b5dfe2f..1a338be 100644
+--- a/mkdocs.yml
++++ b/mkdocs.yml
+@@ -19,6 +19,14 @@ nav:
+       - Contract reference: contract-reference.md
+   - Application:
+       - App overview: application.md
++      - App local setup: developers/app-local-setup.md
++      - Environment variables: developers/environment.md
++      - App deployment: developers/app-deployment.md
++      - SDK reference: developers/sdk.md
++      - Indexer API: developers/api.md
++  - User guides:
++      - For merchants: guides/merchant.md
++      - For subscribers: guides/subscriber.md
+   - Developers:
+       - Core local setup: developers/local-setup.md
+       - Deployment: developers/deployment.md
