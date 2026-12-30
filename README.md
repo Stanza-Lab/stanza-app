@@ -6,7 +6,7 @@
 
 The web app, TypeScript SDK, and event indexer for the Stanza Soroban
 subscription protocol. The smart contract lives in the companion core
-repository, **[Streams-Hq/stanza-core](https://github.com/Streams-Hq/stanza-core)**.
+repository, **[Stanza-Lab/stanza-core](https://github.com/Stanza-Lab/stanza-core)**.
 
 [![CI](https://github.com/Stanza-Lab/stanza-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Stanza-Lab/stanza-app/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-stanza--core-7B3FE4.svg)](https://stanza-lab.github.io/stanza-core/)
@@ -16,8 +16,8 @@ repository, **[Streams-Hq/stanza-core](https://github.com/Streams-Hq/stanza-core
 [![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org/)
 
 **[Documentation](https://stanza-lab.github.io/stanza-core/)** ·
-**[Core protocol](https://github.com/Streams-Hq/stanza-core)** ·
-**[Drips Wave backlog](https://github.com/Streams-Hq/stanza-app/issues)**
+**[Core protocol](https://github.com/Stanza-Lab/stanza-core)** ·
+**[Drips Wave backlog](https://github.com/Stanza-Lab/stanza-app/issues)**
 
 </div>
 
@@ -25,25 +25,25 @@ repository, **[Streams-Hq/stanza-core](https://github.com/Streams-Hq/stanza-core
 
 | Repository | Role | Contents |
 | --- | --- | --- |
-| [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core) | **Core protocol** | Soroban contract (`contracts/stanza`), 15 Rust unit tests, protocol specification, and the testnet deployment record |
-| `Streams-Hq/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, the Next.js web app, and the app documentation source |
+| [`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core) | **Core protocol** | Soroban contract (`contracts/stanza`), 15 Rust unit tests, protocol specification, and the testnet deployment record |
+| `Stanza-Lab/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, the Next.js web app, and the app documentation source |
 
 The two repositories connect through one value: the deployed contract id from
-[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json).
+[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json).
 The core contract targets the latest Stellar build guide: Rust stable,
 `wasm32v1-none`, `soroban-sdk` 30.1.0, and `stellar-cli` 30.1.0+ with
-`stellar contract build`. `Streams-Hq/stanza-core` has already been rebased
+`stellar contract build`. `Stanza-Lab/stanza-core` has already been rebased
 with `prompt.md` and its upgraded contract is live on testnet; this app repo is
 wired to that deployment through the contract id in
-[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json).
+[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json).
 
 ## Live on testnet
 
 | | |
 | --- | --- |
-| Contract | [`CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP`](https://stellar.expert/explorer/testnet/contract/CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP) |
-| Contract source | [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core/blob/main/contracts/stanza/src/lib.rs) |
-| Deployment record | [`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json) |
+| Contract | [`CCU46KKVJ5DS4V4XUEMZBY4S2W5YUTMIE7JIUAQ3DJGMYRYIII6C35VM`](https://stellar.expert/explorer/testnet/contract/CCU46KKVJ5DS4V4XUEMZBY4S2W5YUTMIE7JIUAQ3DJGMYRYIII6C35VM) |
+| Contract source | [`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core/blob/main/contracts/stanza/src/lib.rs) |
+| Deployment record | [`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json) |
 | Core build | Upgraded `stanza-core` contract — `soroban-sdk` 30.1.0, `#[contractevent]` events, 15 Rust tests |
 | Demo plan | plan `#0` — 1 XLM / 30 days, 12-cycle cap |
 | Demo subscription | subscription `#0` — 1 cycle charged (`total_paid = 10,000,000` stroops) |
@@ -100,7 +100,7 @@ stanza-app/
 ```
 
 The Soroban contract, its Rust tests, and the deployment record live in
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
+[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core).
 
 ## Design system and motion
 
@@ -127,11 +127,11 @@ Prerequisites:
 The upgraded core contract (`soroban-sdk` 30.1.0, `#[contractevent]` events)
 is already deployed on testnet from `stanza-core`. To build or redeploy it you
 also need Rust stable and `stellar-cli` 30.1.0+ (see
-[`stanza-core`](https://github.com/Streams-Hq/stanza-core) for the latest
+[`stanza-core`](https://github.com/Stanza-Lab/stanza-core) for the latest
 Stellar build guide and deployment record).
 
 ```bash
-git clone https://github.com/Streams-Hq/stanza-app.git
+git clone https://github.com/Stanza-Lab/stanza-app.git
 cd stanza-app
 pnpm install
 
@@ -159,7 +159,7 @@ or subscribe to the demo plan.
 
 - **Contract:** lives in `stanza-core`, already rebased with `prompt.md` and
   deployed on testnet; see its
-  [deployment guide](https://github.com/Streams-Hq/stanza-core/blob/main/docs/developers/deployment.md).
+  [deployment guide](https://github.com/Stanza-Lab/stanza-core/blob/main/docs/developers/deployment.md).
   After a redeploy, update the contract id in `apps/web/.env.local` and
   `indexer/.env`, and in the hosting environment variables.
 - **Web app:** Vercel, with **Root Directory `apps/web`** and "Include files

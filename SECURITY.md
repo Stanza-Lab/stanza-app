@@ -8,7 +8,7 @@ external security firm. Do not use Stanza to bill real subscribers or to move
 funds of significant value.
 
 The upgraded Soroban contract lives in the companion repository
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), which has
+[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core), which has
 already been rebased with `prompt.md` and is live on testnet. Its
 contract-specific security policy and reporting process are documented there.
 
@@ -44,7 +44,7 @@ In scope for this repository:
 - `docs` — documentation site and guides
 
 In scope for the core repository:
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core) — the
+[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core) — the
 contract's plan and subscription storage, charge accounting, allowance
 interaction, events, and TTL handling.
 
@@ -64,9 +64,9 @@ Out of scope:
 Do not open a public issue.
 
 - **Preferred:** GitHub Security Advisories —
-  https://github.com/Streams-Hq/stanza-app/security/advisories/new
+  https://github.com/Stanza-Lab/stanza-app/security/advisories/new
 - **Contract issues:** report through
-  [`stanza-core`](https://github.com/Streams-Hq/stanza-core/security/advisories/new)
+  [`stanza-core`](https://github.com/Stanza-Lab/stanza-core/security/advisories/new)
 - **Or** contact the maintainers through the repository's listed maintainer
   account.
 

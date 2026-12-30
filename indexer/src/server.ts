@@ -47,7 +47,7 @@ const paging = (req: Request): { limit: number; offset: number } => ({
 app.get('/', (_req, res) => {
   res.json({
     service: 'stanza-indexer',
-    docs: 'https://github.com/Streams-Hq/stanza-app#readme',
+    docs: 'https://github.com/Stanza-Lab/stanza-app#readme',
     endpoints: [
       '/health',
       '/api/stats',

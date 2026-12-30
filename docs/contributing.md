@@ -6,13 +6,13 @@ comfortable level.
 
 This repository is the **application layer** (SDK, indexer, web app, docs). The
 Soroban contract lives in the companion core repository,
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), which is
+[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core), which is
 already rebased with `prompt.md` and live on testnet; contract issues belong
 there.
 
 The full guide lives in the repository:
 
-**→ [CONTRIBUTING.md](https://github.com/Streams-Hq/stanza-app/blob/main/CONTRIBUTING.md)**
+**→ [CONTRIBUTING.md](https://github.com/Stanza-Lab/stanza-app/blob/main/CONTRIBUTING.md)**
 
 ## The short version
 
@@ -50,5 +50,5 @@ much work each one is.
 ## Security
 
 Do not open a public issue for a security problem. Follow the
-[security policy](https://github.com/Streams-Hq/stanza-app/blob/main/SECURITY.md)
+[security policy](https://github.com/Stanza-Lab/stanza-app/blob/main/SECURITY.md)
 and report privately.

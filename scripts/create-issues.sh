@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Creates the Stanza App contributor backlog (Drips Wave + good first issues).
-# Contract issues live in the companion core repo, Streams-Hq/stanza-core.
+# Contract issues live in the companion core repo, Stanza-Lab/stanza-core.
 #
 #   gh auth login
-#   REPO=Streams-Hq/stanza-app ./scripts/create-issues.sh
+#   REPO=Stanza-Lab/stanza-app ./scripts/create-issues.sh
 #
 # Use DRY_RUN=true to print instead of creating.
 set -euo pipefail
 
-REPO="${REPO:-Streams-Hq/stanza-app}"
+REPO="${REPO:-Stanza-Lab/stanza-app}"
 DRY_RUN="${DRY_RUN:-false}"
 
 command -v gh >/dev/null 2>&1 || {
@@ -101,7 +101,7 @@ EOF
 issue "sdk: decode events from the upgraded core contract topics" \
 "sdk,Stellar Wave,complexity: low" \
 "$(cat <<'EOF'
-**Context.** The core contract in `Streams-Hq/stanza-core` now publishes events
+**Context.** The core contract in `Stanza-Lab/stanza-core` now publishes events
 with the `#[contractevent]` macro: one fixed topic (`plan_new`, `sub_new`,
 `charged`, `paused`, `resumed`, `canceled`, `plan_act`) and a typed data map.
 
@@ -273,7 +273,7 @@ issue "testing: end-to-end flow against a local Soroban network" \
 "$(cat <<'EOF'
 **Context.** SDK has unit tests, but nothing exercises the real transaction
 path (approve → subscribe → charge) with the actual SDK and the built wasm from
-`Streams-Hq/stanza-core`.
+`Stanza-Lab/stanza-core`.
 
 **Task.** Add a `workflow_dispatch` CI job that starts a local network, builds
 or downloads the core contract wasm, deploys it, creates and funds two accounts,

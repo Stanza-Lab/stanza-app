@@ -6,7 +6,7 @@ you can pick work at a comfortable level.
 
 This repository is the **application layer**: the TypeScript SDK, the event
 indexer, and the Next.js web app. The smart contract lives in the companion
-core repository, [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core),
+core repository, [`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core),
 which has already been rebased with `prompt.md`; its upgraded contract is live
 on testnet. Contract issues are tracked there.
 
@@ -24,19 +24,19 @@ personal attacks are not tolerated in issues, PRs, or discussions.
 
 ## Pick an issue
 
-1. Browse [issues](https://github.com/Streams-Hq/stanza-app/issues) and filter
+1. Browse [issues](https://github.com/Stanza-Lab/stanza-app/issues) and filter
    by `good first issue` or `Stellar Wave`.
 2. Comment on the issue to claim it. Wait for a maintainer to assign it before
    starting large work.
 3. If you want to work on something that is not filed, open an issue first so we
    can agree on scope.
 4. For contract changes, open the issue in
-   [`stanza-core`](https://github.com/Streams-Hq/stanza-core/issues).
+   [`stanza-core`](https://github.com/Stanza-Lab/stanza-core/issues).
 
 ## Set up
 
 ```bash
-git clone https://github.com/Streams-Hq/stanza-app.git
+git clone https://github.com/Stanza-Lab/stanza-app.git
 cd stanza-app
 pnpm install
 

@@ -15,8 +15,8 @@ queue, and no custodian.
 
 | Repository | Role | Contents |
 | --- | --- | --- |
-| [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core) | **Core protocol** | Soroban contract (`contracts/stanza`), 15 Rust unit tests, protocol specification, deployment record |
-| `Streams-Hq/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, Next.js web app, and app documentation source |
+| [`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core) | **Core protocol** | Soroban contract (`contracts/stanza`), 15 Rust unit tests, protocol specification, deployment record |
+| `Stanza-Lab/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, Next.js web app, and app documentation source |
 
 The contract is built with the latest Stellar guide: Rust stable, target
 `wasm32v1-none`, `soroban-sdk` 30.1.0, and `stellar-cli` 30.1.0+ using
@@ -29,9 +29,9 @@ its upgraded contract is live on testnet; the app uses the contract id from
 | | |
 | --- | --- |
 | Network | Stellar testnet |
-| Contract | [`CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP`](https://stellar.expert/explorer/testnet/contract/CDGIYCP56ZAC5ZVTJVHJQ5H7OLZSCDU3DFA77VWXT74N47MW6ZBV4FDP) (tracks `stanza-core/deployments/testnet.json`) |
-| Contract source | [`stanza-core/contracts/stanza/src/lib.rs`](https://github.com/Streams-Hq/stanza-core/blob/main/contracts/stanza/src/lib.rs) |
-| Deployment record | [`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json) |
+| Contract | [`CCU46KKVJ5DS4V4XUEMZBY4S2W5YUTMIE7JIUAQ3DJGMYRYIII6C35VM`](https://stellar.expert/explorer/testnet/contract/CCU46KKVJ5DS4V4XUEMZBY4S2W5YUTMIE7JIUAQ3DJGMYRYIII6C35VM) (tracks `stanza-core/deployments/testnet.json`) |
+| Contract source | [`stanza-core/contracts/stanza/src/lib.rs`](https://github.com/Stanza-Lab/stanza-core/blob/main/contracts/stanza/src/lib.rs) |
+| Deployment record | [`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json) |
 | Demo plan | plan `#0` — 1 XLM per 30 days, 12-cycle cap |
 | Demo subscription | subscription `#0` — one cycle charged on-chain |
 
@@ -55,13 +55,13 @@ its upgraded contract is live on testnet; the app uses the contract id from
 
 | | |
 | --- | --- |
-| Core contract | Rust / `soroban-sdk` 30.1.0 in [`stanza-core`](https://github.com/Streams-Hq/stanza-core), immutable once deployed |
+| Core contract | Rust / `soroban-sdk` 30.1.0 in [`stanza-core`](https://github.com/Stanza-Lab/stanza-core), immutable once deployed |
 | Payment rail | SEP-41 `approve` + `transfer_from` (works with XLM SAC and any Stellar asset) |
 | Frontend | Next.js 14 App Router, Tailwind CSS, CSS-only motion system with reduced-motion support |
 | SDK | [`@stanza/sdk`](developers/sdk.md) (TypeScript, bigint-only) |
 | Indexer | Node.js + Express + SQLite read model |
 | Wallet | [Freighter](https://www.freighter.app) |
-| Audit status | **Unaudited, testnet only** — see the [security policy](https://github.com/Streams-Hq/stanza-app/blob/main/SECURITY.md) |
+| Audit status | **Unaudited, testnet only** — see the [security policy](https://github.com/Stanza-Lab/stanza-app/blob/main/SECURITY.md) |
 
 !!! warning "Testnet software"
     Stanza is unaudited and runs on Stellar testnet. Do not use it to bill real

@@ -77,9 +77,9 @@ service:
 ## The two repositories
 
 Stanza is split along the protocol/application boundary into two related
-repositories in the `Streams-Hq` organization:
+repositories in the `Stanza-Lab` organization:
 
-- **[`stanza-core`](https://github.com/Streams-Hq/stanza-core)** — the core
+- **[`stanza-core`](https://github.com/Stanza-Lab/stanza-core)** — the core
   protocol: the Soroban contract in Rust (`contracts/stanza`), its 15 unit tests
   on a real SAC token, the protocol reference, and the testnet deployment
   record. It targets the latest Stellar build guide (`soroban-sdk` 30.1.0,

@@ -2,10 +2,10 @@
 # Applies the Stanza App repository settings: labels, branch protection, merge
 # policy, discussions. Requires an admin token.
 #
-#   REPO=Streams-Hq/stanza-app ./scripts/setup-repo-settings.sh
+#   REPO=Stanza-Lab/stanza-app ./scripts/setup-repo-settings.sh
 set -euo pipefail
 
-REPO="${REPO:-Streams-Hq/stanza-app}"
+REPO="${REPO:-Stanza-Lab/stanza-app}"
 
 command -v gh >/dev/null 2>&1 || {
   echo "GitHub CLI (gh) is required: https://cli.github.com" >&2
@@ -64,4 +64,4 @@ echo
 echo "Applied to ${REPO}. Remaining manual steps:"
 echo "  • Add the production indexer URL as NEXT_PUBLIC_INDEXER_URL in Vercel"
 echo "  • Enable secret scanning and Dependabot alerts in Settings → Code security"
-echo "  • Run the same setup on Streams-Hq/stanza-core if you configure its branch protection"
+echo "  • Run the same setup on Stanza-Lab/stanza-core if you configure its branch protection"

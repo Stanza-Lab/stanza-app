@@ -33,7 +33,7 @@ import { parseStanzaEvent } from './events.js';
 /** Read-only simulations do not need a funded source account. */
 const DUMMY_SOURCE = 'GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7';
 
-/** Contract error codes, kept in sync with the Stanza core contract (`Streams-Hq/stanza-core`, `contracts/stanza/src/lib.rs`). */
+/** Contract error codes, kept in sync with the Stanza core contract (`Stanza-Lab/stanza-core`, `contracts/stanza/src/lib.rs`). */
 export const CONTRACT_ERRORS: Record<number, string> = {
   1: 'Plan not found',
   2: 'Subscription not found',

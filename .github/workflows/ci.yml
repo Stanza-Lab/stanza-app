@@ -44,5 +44,5 @@ jobs:
         env:
           NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE: 'Test SDF Network ; September 2015'
           NEXT_PUBLIC_SOROBAN_RPC_URL: 'https://soroban-testnet.stellar.org'
-          NEXT_PUBLIC_STANZA_CONTRACT_ID: ''
+          NEXT_PUBLIC_STANZA_CONTRACT_ID: 'CCU46KKVJ5DS4V4XUEMZBY4S2W5YUTMIE7JIUAQ3DJGMYRYIII6C35VM'
           NEXT_PUBLIC_INDEXER_URL: 'http://localhost:3001'

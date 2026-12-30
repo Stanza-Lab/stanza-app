@@ -3,9 +3,9 @@
 The application has two deployables with different hosting models: the web app
 on Vercel and the indexer on a host that keeps a process alive. The Soroban
 contract is built and deployed from the companion core repository,
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), which has
+[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core), which has
 already been rebased with `prompt.md` and is live on testnet; see its
-[deployment guide](https://github.com/Streams-Hq/stanza-core/blob/main/docs/developers/deployment.md).
+[deployment guide](https://github.com/Stanza-Lab/stanza-core/blob/main/docs/developers/deployment.md).
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ flowchart LR
 
 The upgraded core contract is already built and deployed from `stanza-core`
 using the latest Stellar build guide. The canonical contract id lives in
-[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json),
+[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json),
 and both app env examples track it. Repeat these steps only when the contract
 source changes, then update the id in the deployment record and both app env
 files:
@@ -38,7 +38,7 @@ stellar contract deploy \
 
 The command prints `C…`. There is no `init` step: the contract is usable
 immediately. Commit the new id in
-[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json)
+[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json)
 and copy the id into both app env files
 (`NEXT_PUBLIC_STANZA_CONTRACT_ID` and `STANZA_CONTRACT_ID`).
 
@@ -46,7 +46,7 @@ and copy the id into both app env files
 
 The app is a Next.js 14 package inside a pnpm workspace, so Vercel must treat
 `apps/web` as the project while installing from the workspace root.
-[`apps/web/vercel.json`](https://github.com/Streams-Hq/stanza-app/blob/main/apps/web/vercel.json)
+[`apps/web/vercel.json`](https://github.com/Stanza-Lab/stanza-app/blob/main/apps/web/vercel.json)
 supplies the commands; the Root Directory itself is a dashboard setting.
 
 1. Push the repo, then **Add New → Project** in Vercel and import it.

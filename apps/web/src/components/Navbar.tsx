@@ -19,12 +19,12 @@ const links = [
   { href: '/plans/new', label: 'New plan', icon: PlusCircle, internal: true },
   { href: 'https://stanza-lab.github.io/stanza-core/', label: 'Docs', icon: BookOpen, internal: false },
   {
-    href: 'https://github.com/Streams-Hq/stanza-core',
+    href: 'https://github.com/Stanza-Lab/stanza-core',
     label: 'Core protocol',
     icon: Github,
     internal: false,
   },
-  { href: 'https://github.com/Streams-Hq/stanza-app', label: 'App source', icon: Github, internal: false },
+  { href: 'https://github.com/Stanza-Lab/stanza-app', label: 'App source', icon: Github, internal: false },
 ];
 
 export default function Navbar() {

@@ -7,7 +7,7 @@ billing math with `bigint` only.
 
 The SDK lives in this repository as the workspace package `@stanza/sdk` and
 talks to the contract deployed from the companion core repo,
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
+[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core).
 
 ```bash
 pnpm --filter @stanza/sdk build
@@ -107,7 +107,7 @@ transaction fee payer does not have to be the subscriber or the merchant.
 ## Billing math
 
 These mirror the core contract's
-[`src/lib.rs`](https://github.com/Streams-Hq/stanza-core/blob/main/contracts/stanza/src/lib.rs)
+[`src/lib.rs`](https://github.com/Stanza-Lab/stanza-core/blob/main/contracts/stanza/src/lib.rs)
 exactly, so a UI countdown never disagrees with `charge`.
 
 ```ts

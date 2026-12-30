@@ -4,7 +4,9 @@ export const CONFIG = {
     'Test SDF Network ; September 2015',
   rpcUrl:
     process.env.NEXT_PUBLIC_SOROBAN_RPC_URL || 'https://soroban-testnet.stellar.org',
-  contractId: process.env.NEXT_PUBLIC_STANZA_CONTRACT_ID || '',
+  contractId:
+    process.env.NEXT_PUBLIC_STANZA_CONTRACT_ID ||
+    'CCU46KKVJ5DS4V4XUEMZBY4S2W5YUTMIE7JIUAQ3DJGMYRYIII6C35VM',
   indexerUrl: process.env.NEXT_PUBLIC_INDEXER_URL || 'http://localhost:3001',
   defaultToken:
     process.env.NEXT_PUBLIC_DEFAULT_TOKEN_ADDRESS ||

@@ -2,7 +2,7 @@
 
 This page gets the SDK, indexer, and web app running against Stellar testnet.
 The Soroban contract lives in the companion core repository,
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core), which has
+[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core), which has
 already been rebased with `prompt.md`; its upgraded testnet deployment is live,
 so you do not need Rust to run the app.
 
@@ -24,12 +24,12 @@ latest Stellar build guide:
 | Stellar CLI | 30.1.0+ | required by `soroban-sdk` 30 to run `stellar contract build` |
 
 Contract development and deployment steps are in
-[`stanza-core`](https://github.com/Streams-Hq/stanza-core).
+[`stanza-core`](https://github.com/Stanza-Lab/stanza-core).
 
 ## Clone and install
 
 ```bash
-git clone https://github.com/Streams-Hq/stanza-app.git
+git clone https://github.com/Stanza-Lab/stanza-app.git
 cd stanza-app
 pnpm install
 ```
@@ -42,7 +42,7 @@ cp indexer/.env.example indexer/.env
 ```
 
 Both files already point at the upgraded testnet deployment recorded in
-[`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json).
+[`stanza-core/deployments/testnet.json`](https://github.com/Stanza-Lab/stanza-core/blob/main/deployments/testnet.json).
 After redeploying the contract, replace the id in both files.
 
 ## Run
@@ -88,4 +88,4 @@ pnpm build                               # SDK + indexer + web
 - **Freighter rejects the network** — set the extension to testnet; the app signs
   for `Test SDF Network ; September 2015`.
 - **Contract source or deployment questions** — see
-  [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
+  [`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core).
