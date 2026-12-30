@@ -6,12 +6,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Streams-Hq/stanza-app.git",
+    "url": "https://github.com/Stanza-Lab/stanza-app.git",
     "directory": "indexer"
   },
-  "homepage": "https://streams-hq.github.io/stanza-app/developers/api/",
+  "homepage": "https://stanza-lab.github.io/stanza-core/application/",
   "bugs": {
-    "url": "https://github.com/Streams-Hq/stanza-app/issues"
+    "url": "https://github.com/Stanza-Lab/stanza-app/issues"
   },
   "main": "dist/server.js",
   "scripts": {

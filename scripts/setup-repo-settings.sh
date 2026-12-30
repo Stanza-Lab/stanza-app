@@ -43,8 +43,7 @@ gh api -X PUT "repos/${REPO}/branches/main/protection" --input - >/dev/null <<'J
   "required_status_checks": {
     "strict": true,
     "contexts": [
-      "SDK, indexer and web app",
-      "Documentation build"
+      "SDK, indexer and web app"
     ]
   },
   "enforce_admins": false,
@@ -61,13 +60,8 @@ gh api -X PUT "repos/${REPO}/branches/main/protection" --input - >/dev/null <<'J
 }
 JSON
 
-echo "→ Pages (source: GitHub Actions)"
-gh api -X POST "repos/${REPO}/pages" -f build_type=workflow >/dev/null 2>&1 || \
-  gh api -X PUT "repos/${REPO}/pages" -f build_type=workflow >/dev/null 2>&1 || true
-
 echo
 echo "Applied to ${REPO}. Remaining manual steps:"
-echo "  • Confirm the Pages workflow has deployed: https://${REPO%%/*}.github.io/${REPO##*/}/"
 echo "  • Add the production indexer URL as NEXT_PUBLIC_INDEXER_URL in Vercel"
 echo "  • Enable secret scanning and Dependabot alerts in Settings → Code security"
 echo "  • Run the same setup on Streams-Hq/stanza-core if you configure its branch protection"

@@ -17,7 +17,7 @@ import WalletButton from './WalletButton';
 const links = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard, internal: true },
   { href: '/plans/new', label: 'New plan', icon: PlusCircle, internal: true },
-  { href: 'https://streams-hq.github.io/stanza-app/', label: 'Docs', icon: BookOpen, internal: false },
+  { href: 'https://stanza-lab.github.io/stanza-core/', label: 'Docs', icon: BookOpen, internal: false },
   {
     href: 'https://github.com/Streams-Hq/stanza-core',
     label: 'Core protocol',

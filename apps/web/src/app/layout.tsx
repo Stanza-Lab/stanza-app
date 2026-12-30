@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   Contract
                 </a>
                 <a
-                  href="https://streams-hq.github.io/stanza-app/"
+                  href="https://stanza-lab.github.io/stanza-core/"
                   target="_blank"
                   rel="noreferrer"
                   className="transition-colors hover:text-stellar-cyan"

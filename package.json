@@ -6,20 +6,18 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Streams-Hq/stanza-app.git"
+    "url": "https://github.com/Stanza-Lab/stanza-app.git"
   },
-  "homepage": "https://streams-hq.github.io/stanza-app/",
+  "homepage": "https://stanza-lab.github.io/stanza-core/",
   "bugs": {
-    "url": "https://github.com/Streams-Hq/stanza-app/issues"
+    "url": "https://github.com/Stanza-Lab/stanza-app/issues"
   },
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "clean": "turbo run clean && rm -rf node_modules",
-    "docs:serve": "mkdocs serve",
-    "docs:build": "mkdocs build --strict"
+    "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
     "turbo": "^2.4.4",

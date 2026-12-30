@@ -24,7 +24,6 @@ The full guide lives in the repository:
    - SDK: `pnpm --filter @stanza/sdk test`
    - indexer: `pnpm --filter @stanza/indexer build`
    - web: `pnpm --filter @stanza/web build`
-   - docs: `pnpm docs:build`
 5. **Open a PR.** Green CI and one maintainer review are required; do not merge
    your own.
 

@@ -18,7 +18,7 @@ personal attacks are not tolerated in issues, PRs, or discussions.
 - **Code:** SDK, indexer, web app.
 - **Tests:** billing math and event decoding for the SDK, API tests for the
   indexer, end-to-end flows against testnet.
-- **Docs:** the MkDocs site, guides, and code comments.
+- **Docs:** the unified documentation site in `Stanza-Lab/stanza-core/docs`, app guides, and code comments.
 - **Review:** reading other people's PRs is a contribution.
 - **Bug reports:** a minimal reproduction is worth more than a long description.
 
@@ -45,9 +45,11 @@ cp indexer/.env.example indexer/.env
 ```
 
 Full instructions: [docs/developers/local-setup.md](docs/developers/local-setup.md).
+The published documentation lives at
+[stanza-lab.github.io/stanza-core](https://stanza-lab.github.io/stanza-core/).
 
 The app talks to the testnet contract deployed from `stanza-core`. You do not
-need Rust or the Stellar CLI to work on the SDK, indexer, web app, or docs.
+need Rust or the Stellar CLI to work on the SDK, indexer, web app, or app docs.
 
 ## Branch and commits
 
@@ -78,8 +80,9 @@ Run the checks for the area you touched. All of them run in CI anyway.
 | SDK | `pnpm --filter @stanza/sdk test` |
 | Indexer | `pnpm --filter @stanza/indexer build` |
 | Web | `pnpm --filter @stanza/web build` |
-| Docs | `pnpm docs:build` |
 | Everything | `pnpm build && pnpm test` |
+
+Documentation builds and deploys from `Stanza-Lab/stanza-core`, not this repo.
 
 ## Application rules
 
@@ -104,8 +107,12 @@ Run the checks for the area you touched. All of them run in CI anyway.
 
 ## Docs
 
-- Behavior changes update the matching page under `docs/` in the same PR.
-- New environment variables go in `docs/developers/environment.md`, the
+The published documentation site is
+[stanza-lab.github.io/stanza-core](https://stanza-lab.github.io/stanza-core/),
+from `Stanza-Lab/stanza-core/docs/`. Open documentation changes there.
+
+- Behavior changes update the matching page in `Stanza-Lab/stanza-core/docs/`.
+- New environment variables go in the `stanza-core` environment page, the
   `.env.example` files, and the README table.
 - Keep examples runnable; prefer the committed testnet contract id.
 

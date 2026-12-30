@@ -16,7 +16,7 @@ queue, and no custodian.
 | Repository | Role | Contents |
 | --- | --- | --- |
 | [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core) | **Core protocol** | Soroban contract (`contracts/stanza`), 15 Rust unit tests, protocol specification, deployment record |
-| `Streams-Hq/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, Next.js web app, and this documentation site |
+| `Streams-Hq/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, Next.js web app, and app documentation source |
 
 The contract is built with the latest Stellar guide: Rust stable, target
 `wasm32v1-none`, `soroban-sdk` 30.1.0, and `stellar-cli` 30.1.0+ using

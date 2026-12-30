@@ -72,7 +72,6 @@ Open `http://localhost:3000`, connect Freighter on testnet, and publish a plan.
 ```bash
 pnpm --filter @stanza/sdk test           # 16 TypeScript tests
 pnpm build                               # SDK + indexer + web
-pnpm docs:build                          # mkdocs --strict
 ```
 
 ## Common problems

@@ -8,14 +8,14 @@ The web app, TypeScript SDK, and event indexer for the Stanza Soroban
 subscription protocol. The smart contract lives in the companion core
 repository, **[Streams-Hq/stanza-core](https://github.com/Streams-Hq/stanza-core)**.
 
-[![CI](https://github.com/Streams-Hq/stanza-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Streams-Hq/stanza-app/actions/workflows/ci.yml)
-[![Docs](https://github.com/Streams-Hq/stanza-app/actions/workflows/docs.yml/badge.svg)](https://streams-hq.github.io/stanza-app/)
+[![CI](https://github.com/Stanza-Lab/stanza-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Stanza-Lab/stanza-app/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-stanza--core-7B3FE4.svg)](https://stanza-lab.github.io/stanza-core/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Stellar](https://img.shields.io/badge/Stellar-testnet-7B3FE4.svg)](https://stellar.org)
-[![Soroban SDK](https://img.shields.io/badge/Soroban%20SDK-30.1.0-00E5FF.svg)](https://github.com/Streams-Hq/stanza-core)
+[![Soroban SDK](https://img.shields.io/badge/Soroban%20SDK-30.1.0-00E5FF.svg)](https://github.com/Stanza-Lab/stanza-core)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org/)
 
-**[Documentation](https://streams-hq.github.io/stanza-app/)** ·
+**[Documentation](https://stanza-lab.github.io/stanza-core/)** ·
 **[Core protocol](https://github.com/Streams-Hq/stanza-core)** ·
 **[Drips Wave backlog](https://github.com/Streams-Hq/stanza-app/issues)**
 
@@ -26,7 +26,7 @@ repository, **[Streams-Hq/stanza-core](https://github.com/Streams-Hq/stanza-core
 | Repository | Role | Contents |
 | --- | --- | --- |
 | [`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core) | **Core protocol** | Soroban contract (`contracts/stanza`), 15 Rust unit tests, protocol specification, and the testnet deployment record |
-| `Streams-Hq/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, the Next.js web app, and this documentation site |
+| `Streams-Hq/stanza-app` (this repo) | **Application** | `@stanza/sdk`, `@stanza/indexer` REST API, the Next.js web app, and the app documentation source |
 
 The two repositories connect through one value: the deployed contract id from
 [`stanza-core/deployments/testnet.json`](https://github.com/Streams-Hq/stanza-core/blob/main/deployments/testnet.json).
@@ -95,9 +95,8 @@ stanza-app/
 │       ├── indexer.ts        # Soroban RPC event poller
 │       ├── db.ts             # plans, subscriptions, charges, events
 │       └── server.ts         # API incl. /api/subscriptions/due
-├── docs/                     # MkDocs Material documentation site
-├── scripts/                  # issue backlog + repository settings
-└── mkdocs.yml
+├── docs/                     # App docs source (published in stanza-core)
+└── scripts/                  # issue backlog + repository settings
 ```
 
 The Soroban contract, its Rust tests, and the deployment record live in
@@ -155,7 +154,6 @@ or subscribe to the demo plan.
 | `pnpm --filter @stanza/sdk test` | build and run the 16 SDK tests |
 | `pnpm --filter @stanza/indexer build` | compile the indexer |
 | `pnpm --filter @stanza/web build` | build the Next.js app |
-| `pnpm docs:serve` / `docs:build` | docs preview / strict build |
 
 ## Deployment
 
@@ -172,7 +170,7 @@ or subscribe to the demo plan.
   (Render, Fly.io, Railway). It is a cache; the app falls back to Soroban RPC
   simulations when it is unavailable.
 
-Details: [Deployment](https://streams-hq.github.io/stanza-app/developers/deployment/).
+Details: [App deployment](https://stanza-lab.github.io/stanza-core/application/).
 
 ## Environment
 
@@ -185,7 +183,7 @@ Details: [Deployment](https://streams-hq.github.io/stanza-app/developers/deploym
 | `NEXT_PUBLIC_DEFAULT_TOKEN_ADDRESS` | Default asset (XLM SAC) | `CDLZFC3S…GCYSC` |
 | `STANZA_CONTRACT_ID` | Contract the indexer follows | testnet deployment above |
 
-Full tables: [Environment variables](https://streams-hq.github.io/stanza-app/developers/environment/).
+Full tables: [Environment variables](https://stanza-lab.github.io/stanza-core/application/).
 
 ## Contributing
 
@@ -201,13 +199,10 @@ Conventional Commits, green CI, one maintainer review.
 pnpm --filter @stanza/sdk test
 pnpm --filter @stanza/web build
 pnpm build
-
-# Docs
-pnpm docs:build
 ```
 
-Contract work (Rust, `soroban-sdk` 30.1.0) belongs in
-[`Streams-Hq/stanza-core`](https://github.com/Streams-Hq/stanza-core).
+Contract work (Rust, `soroban-sdk` 30.1.0) and documentation work belong in
+[`Stanza-Lab/stanza-core`](https://github.com/Stanza-Lab/stanza-core).
 
 ## Security
 
